@@ -1,0 +1,57 @@
+{
+  "profileVersion": "1.0",
+  "name": "example-audit",
+  "description": "Neutral worked example: an auditor checks which key a third party published when a decision was made.",
+  "kerVersion": "0.1",
+  "subjectForms": [
+    "https-origin"
+  ],
+  "facts": [
+    "observation",
+    "rotation",
+    "timestamp"
+  ],
+  "requiredObservationFields": [
+    "adapter",
+    "finalUri",
+    "httpStatus",
+    "tlsCertFingerprint"
+  ],
+  "sourceFormats": [
+    {
+      "format": "jwks",
+      "adapters": [
+        "example-jwks"
+      ]
+    }
+  ],
+  "anchorTypes": [
+    "tsa-token",
+    "countersign-set"
+  ],
+  "maxDeclaredInterval": "PT6H",
+  "axes": {
+    "time": {
+      "minAnchors": 1
+    },
+    "authorization": {
+      "acceptedModes": [
+        "predecessor-signature",
+        "registry-endorsement",
+        "observed-only"
+      ],
+      "allowNone": true
+    }
+  },
+  "decisionClasses": [
+    {
+      "name": "routine",
+      "maxObservationAge": "PT24H"
+    },
+    {
+      "name": "high-consequence",
+      "maxObservationAge": "PT5M",
+      "requireObservationAtDecision": true
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/pbm-labs/key-evidence-record/v0.1/schema/profile-v0.1.schema.json",
+  "title": "Key Evidence Record v0.1 adopter profile",
+  "description": "What one use requires from Key Evidence Records and what its consumers accept. A profile narrows the spec; it never changes a field's meaning or adds a status value. One file can serve both roles: the adopter part (facts, fields, formats, subject forms, anchor types) and the evaluation part (axes, decision classes).",
+  "type": "object",
+  "required": [
+    "profileVersion",
+    "name",
+    "kerVersion",
+    "facts",
+    "axes"
+  ],
+  "properties": {
+    "profileVersion": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "kerVersion": {
+      "const": "0.1"
+    },
+    "subjectForms": {
+      "description": "Which subject forms consumers query.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "https-origin",
+          "did",
+          "agent-uri"
+        ]
+      }
+    },
+    "facts": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "observation",
+          "rotation",
+          "timestamp",
+          "holder-relation",
+          "loss-declaration"
+        ]
+      }
+    },
+    "requiredObservationFields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "adapter",
+          "finalUri",
+          "httpStatus",
+          "tlsCertFingerprint",
+          "tlsEvidenceHash",
+          "certificate",
+          "directoryResponseSignature",
+          "cacheHeaders",
+          "watchDeclarationHash"
+        ]
+      }
+    },
+    "sourceFormats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "format"
+        ],
+        "properties": {
+          "format": {
+            "type": "string"
+          },
+          "adapters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "anchorTypes": {
+      "description": "Anchor types this use accepts. Others are reported as not checked.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      }
+    },
+    "maxDeclaredInterval": {
+      "$ref": "#/$defs/duration"
+    },
+    "axes": {
+      "type": "object",
+      "properties": {
+        "time": {
+          "type": "object",
+          "properties": {
+            "minAnchors": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "0 accepts answers with no anchor; 1 or more requires anchored time."
+            }
+          }
+        },
+        "authorization": {
+          "type": "object",
+          "properties": {
+            "acceptedModes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "predecessor-signature",
+                  "registry-endorsement",
+                  "administrator-approval",
+                  "observed-only"
+                ]
+              }
+            },
+            "allowNone": {
+              "type": "boolean",
+              "description": "Accept answers with no authorization evidence, as long as the answer says so."
+            }
+          }
+        }
+      }
+    },
+    "decisionClasses": {
+      "description": "Maximum observation age per class of decision. The evaluation records the age achieved and the limit in force.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "maxObservationAge"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "maxObservationAge": {
+            "$ref": "#/$defs/duration"
+          },
+          "requireObservationAtDecision": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "duration": {
+      "type": "string",
+      "pattern": "^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?(?:T(?:[0-9]+H(?:[0-9]+M)?(?:[0-9]+S)?|[0-9]+M(?:[0-9]+S)?|[0-9]+S))?$",
+      "minLength": 3,
+      "description": "ISO 8601 duration. Pattern avoids lookahead so it runs in RE2-based validators."
+    }
+  }
+}

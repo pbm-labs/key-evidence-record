@@ -1,0 +1,596 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/pbm-labs/key-evidence-record/v0.1/schema/ker-v0.1.schema.json",
+  "title": "Key Evidence Record v0.1 payload",
+  "description": "One fact, as carried in the payload of a SCITT Signed Statement before JCS canonicalization. Readers ignore unknown fields. Validators must enable format assertion for date-time and uri checks; a basic pattern is included for URIs. The root validates fact payloads; validate other objects against #/$defs/<name> (checkpoint, anchoredCheckpoint, citation, watchDeclaration).",
+  "type": "object",
+  "required": [
+    "version",
+    "type",
+    "subject",
+    "recordedAt",
+    "prev"
+  ],
+  "properties": {
+    "version": {
+      "const": "0.1"
+    },
+    "type": {
+      "enum": [
+        "observation",
+        "rotation",
+        "timestamp",
+        "holder-relation",
+        "loss-declaration"
+      ]
+    },
+    "subject": {
+      "$ref": "#/$defs/uri"
+    },
+    "recordedAt": {
+      "$ref": "#/$defs/time"
+    },
+    "prev": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/hash"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "recordHash of the previous record (SHA-256 of its COSE_Sign1 with an empty unprotected header); null only in a witness's first record."
+    },
+    "sourceUri": {
+      "$ref": "#/$defs/uri"
+    },
+    "fetchedAt": {
+      "$ref": "#/$defs/time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "observation"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/$defs/observation"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "rotation"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/$defs/rotation"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "timestamp"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/$defs/timestamp"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "holder-relation"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/$defs/holderRelation"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "loss-declaration"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/$defs/lossDeclaration"
+      }
+    }
+  ],
+  "$defs": {
+    "uri": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s]+$"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+:[A-Za-z0-9_-]+$",
+      "description": "Algorithm identifier, colon, digest in base64url without padding. SHA-256 is the baseline; SHA-512 is allowed."
+    },
+    "observation": {
+      "required": [
+        "sourceUri",
+        "fetchedAt",
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "present",
+            "absent",
+            "unavailable"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "timeout",
+            "dns-failure",
+            "tls-failure",
+            "http-error",
+            "connection-refused",
+            "other"
+          ]
+        },
+        "keyFingerprint": {
+          "$ref": "#/$defs/hash"
+        },
+        "documentHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "tlsEvidenceHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "directoryResponseSignature": {
+          "type": "object",
+          "properties": {
+            "created": {
+              "$ref": "#/$defs/time"
+            },
+            "expires": {
+              "$ref": "#/$defs/time"
+            },
+            "signatureHash": {
+              "$ref": "#/$defs/hash"
+            }
+          }
+        },
+        "cacheHeaders": {
+          "type": "object"
+        },
+        "adapter": {
+          "type": "object",
+          "required": [
+            "name",
+            "version"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            }
+          }
+        },
+        "finalUri": {
+          "$ref": "#/$defs/uri"
+        },
+        "httpStatus": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "tlsCertFingerprint": {
+          "$ref": "#/$defs/hash"
+        },
+        "certificate": {
+          "type": "object",
+          "required": [
+            "certFingerprint",
+            "spkiHash",
+            "notBefore",
+            "notAfter"
+          ],
+          "properties": {
+            "certFingerprint": {
+              "$ref": "#/$defs/hash"
+            },
+            "notBefore": {
+              "$ref": "#/$defs/time"
+            },
+            "notAfter": {
+              "$ref": "#/$defs/time"
+            },
+            "issuerCertFingerprint": {
+              "$ref": "#/$defs/hash"
+            },
+            "chainHash": {
+              "$ref": "#/$defs/hash"
+            },
+            "spkiHash": {
+              "$ref": "#/$defs/hash"
+            }
+          }
+        },
+        "reasonDetail": {
+          "type": "string"
+        },
+        "watchDeclarationHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "keyFingerprintKind": {
+          "enum": [
+            "jwk-thumbprint",
+            "spki"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "unavailable"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "keyFingerprint"
+                  ]
+                },
+                {
+                  "required": [
+                    "documentHash"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "present",
+                  "absent"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "keyFingerprint",
+              "documentHash"
+            ]
+          }
+        }
+      ]
+    },
+    "rotation": {
+      "required": [
+        "mode",
+        "successorKey",
+        "proofChecked"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "predecessor-signature",
+            "registry-endorsement",
+            "administrator-approval",
+            "observed-only"
+          ]
+        },
+        "predecessorKey": {
+          "$ref": "#/$defs/hash"
+        },
+        "successorKey": {
+          "$ref": "#/$defs/hash"
+        },
+        "proofHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "proofChecked": {
+          "enum": [
+            "yes",
+            "no",
+            "not-attempted"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "enum": [
+                  "predecessor-signature",
+                  "registry-endorsement",
+                  "administrator-approval"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "proofHash"
+            ]
+          }
+        }
+      ]
+    },
+    "timestamp": {
+      "required": [
+        "timestampType"
+      ],
+      "properties": {
+        "timestampType": {
+          "$ref": "#/$defs/timestampType"
+        },
+        "issuer": {
+          "type": "string"
+        },
+        "timestampedAt": {
+          "$ref": "#/$defs/time"
+        },
+        "timestampedHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "receiptHash": {
+          "$ref": "#/$defs/hash"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "timestampType": {
+                "not": {
+                  "const": "none"
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "issuer",
+              "timestampedAt",
+              "timestampedHash"
+            ]
+          }
+        }
+      ]
+    },
+    "timestampType": {
+      "enum": [
+        "timestamp-authority",
+        "public-chain",
+        "separate-archive",
+        "checkpoint-cosigner",
+        "qualified-electronic-time-stamp",
+        "none"
+      ]
+    },
+    "holderRelation": {
+      "required": [
+        "witnessIndependentOfHolder",
+        "holderCooperated",
+        "observationHash"
+      ],
+      "properties": {
+        "witnessIndependentOfHolder": {
+          "type": "boolean"
+        },
+        "holderCooperated": {
+          "type": "boolean"
+        },
+        "observationHash": {
+          "$ref": "#/$defs/hash"
+        }
+      }
+    },
+    "lossDeclaration": {
+      "required": [
+        "keyFingerprint",
+        "declarer",
+        "declaredAt",
+        "claimedEffectiveFrom",
+        "provenance"
+      ],
+      "properties": {
+        "declarer": {
+          "type": "string"
+        },
+        "declaredAt": {
+          "$ref": "#/$defs/time"
+        },
+        "claimedEffectiveFrom": {
+          "$ref": "#/$defs/time"
+        },
+        "countersigner": {
+          "type": "string"
+        },
+        "evidenceHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "provenance": {
+          "enum": [
+            "observed",
+            "supplied"
+          ]
+        },
+        "corrects": {
+          "$ref": "#/$defs/hash"
+        },
+        "keyFingerprint": {
+          "$ref": "#/$defs/hash"
+        }
+      }
+    },
+    "anchor": {
+      "description": "One entry of a checkpoint's anchors list. Unknown types are reported as not checked, never as valid.",
+      "type": "object",
+      "required": [
+        "type",
+        "issuer",
+        "anchoredAt",
+        "anchoredHash",
+        "proofHash"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "Open list. First types: tsa-token, evm-receipt-proof, countersign-set. Unknown types are reported as not checked."
+        },
+        "issuer": {
+          "type": "string"
+        },
+        "anchoredAt": {
+          "$ref": "#/$defs/time"
+        },
+        "anchoredHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "proofHash": {
+          "$ref": "#/$defs/hash"
+        }
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "required": [
+        "witness",
+        "head",
+        "size",
+        "issuedAt"
+      ],
+      "properties": {
+        "witness": {
+          "$ref": "#/$defs/uri"
+        },
+        "head": {
+          "$ref": "#/$defs/hash"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "issuedAt": {
+          "$ref": "#/$defs/time"
+        }
+      }
+    },
+    "citation": {
+      "type": "object",
+      "required": [
+        "recordHash",
+        "location"
+      ],
+      "properties": {
+        "recordHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "location": {
+          "$ref": "#/$defs/uri"
+        },
+        "receiptHash": {
+          "$ref": "#/$defs/hash"
+        }
+      }
+    },
+    "watchDeclaration": {
+      "required": [
+        "version",
+        "sourceUri",
+        "subject",
+        "declaredInterval",
+        "startedAt"
+      ],
+      "properties": {
+        "declaredInterval": {
+          "$ref": "#/$defs/duration"
+        },
+        "startedAt": {
+          "$ref": "#/$defs/time"
+        },
+        "endedAt": {
+          "$ref": "#/$defs/time"
+        },
+        "sourceUri": {
+          "$ref": "#/$defs/uri"
+        },
+        "subject": {
+          "$ref": "#/$defs/uri"
+        },
+        "version": {
+          "const": "0.1"
+        }
+      },
+      "type": "object",
+      "description": "Watch declaration: signed configuration published outside the records."
+    },
+    "duration": {
+      "type": "string",
+      "pattern": "^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?(?:T(?:[0-9]+H(?:[0-9]+M)?(?:[0-9]+S)?|[0-9]+M(?:[0-9]+S)?|[0-9]+S))?$",
+      "minLength": 3,
+      "description": "ISO 8601 duration. Pattern avoids lookahead so it runs in RE2-based validators."
+    },
+    "anchoredCheckpoint": {
+      "type": "object",
+      "required": [
+        "checkpointCose",
+        "checkpointHash",
+        "anchors"
+      ],
+      "description": "A signed checkpoint with its anchors, as carried in a bundle. Anchors sit next to the checkpoint, not inside it.",
+      "properties": {
+        "checkpointCose": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "The checkpoint COSE_Sign1 bytes, base64url without padding."
+        },
+        "checkpointHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "checkpoint": {
+          "$ref": "#/$defs/checkpoint",
+          "description": "Decoded payload, for reading only."
+        },
+        "anchors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/anchor"
+          }
+        }
+      }
+    }
+  }
+}

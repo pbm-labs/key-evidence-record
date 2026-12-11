@@ -6,11 +6,13 @@ The record proves independent observation at a time. It does not prove that the 
 
 ## Status
 
-Draft v0, for review. Fields can change after review.
+Draft v0.1, for review. Fields can change after review. v0 stays available at tag `v0`.
 
 ## Contents
 
 - [`spec.md`](spec.md): the draft specification.
+- [`schema/ker-v0.1.schema.json`](schema/ker-v0.1.schema.json): JSON Schema for the payload.
+- [`schema/profile-v0.1.schema.json`](schema/profile-v0.1.schema.json) and [`examples/profile-example.json`](examples/profile-example.json): adopter profile format and a neutral example.
 - [`LICENSE`](LICENSE): Creative Commons Attribution 4.0 International.
 
 ## How to review
