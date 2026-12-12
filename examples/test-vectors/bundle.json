@@ -1,0 +1,406 @@
+{
+  "_note": "Non-normative bundle layout for these test vectors. Locations under https://evidence.example.com/records/NN map to records/NN-*.cose.",
+  "witnessKeySet": "witness-keys.json",
+  "checkpoints": [
+    "anchored-checkpoint-1.json",
+    "anchored-checkpoint-2.json"
+  ],
+  "profile": "../profile-example.json",
+  "files": [
+    {
+      "path": "agent-keys.json",
+      "role": "other",
+      "sha256": "sha256:YVZqcuWMTSuXthWQGdwTIOvGQXPFg3gdhfUhIsfVfoo"
+    },
+    {
+      "path": "anchored-checkpoint-1.json",
+      "role": "other",
+      "sha256": "sha256:FbR4GvEtKHwCgTnYjOdoffdDqS6pCmYgsoDP4O-B-JY"
+    },
+    {
+      "path": "anchored-checkpoint-2.json",
+      "role": "other",
+      "sha256": "sha256:JChMJYizbauJsDdwZO9AeV9_jay8yJoV5LNN1oww4a0"
+    },
+    {
+      "path": "anchors/checkpoint-1-countersign-set.cbor",
+      "role": "anchor proof",
+      "sha256": "sha256:2xQzZ59PfGPfgWZ9DG7f1Iaff3WMhVjTIyhq-6m76Ys"
+    },
+    {
+      "path": "anchors/checkpoint-2-countersign-set.cbor",
+      "role": "anchor proof",
+      "sha256": "sha256:Zw29nxC9n-SahTBkJMvvwWiuH7jNHEp4p4f2ub_Nywo"
+    },
+    {
+      "path": "anchors/checkpoint-2-tsa-token.tsr",
+      "role": "anchor proof",
+      "sha256": "sha256:adRXQX_dBQAUgu9F0TUpbBeL1xaMyi4JMxcTmLLrPnQ"
+    },
+    {
+      "path": "asof-answer.json",
+      "role": "other",
+      "sha256": "sha256:Ec3qAE27ihrGSG1jDB24O3xFkmi63qcIai-abbVwn4k"
+    },
+    {
+      "path": "checkpoint-1.cose",
+      "role": "other",
+      "sha256": "sha256:r24a7S0lcarooGSq7gMBybkgyZUpoNFfOSZTdJjz-WY"
+    },
+    {
+      "path": "checkpoint-2.cose",
+      "role": "other",
+      "sha256": "sha256:iq4oDQl2zJnmIizEoi9CpuEdrOg0O0LOhDstKdy-Bnw"
+    },
+    {
+      "path": "decision-record.json",
+      "role": "other",
+      "sha256": "sha256:iqP5O3RCEyheTGZO_OfgX6OoOVCYcDUyLEBN2lzBbbw"
+    },
+    {
+      "path": "level2/01-with-receipt.cose",
+      "role": "Level 2 variant",
+      "sha256": "sha256:YTNVkc0JuaXGjr6HhesKG7_1MpjUOplqlDqlwtYUFTg"
+    },
+    {
+      "path": "raw/directory-b.json",
+      "role": "raw response or proof",
+      "sha256": "sha256:JGMh3sSghngOL3CwzJ2xWhcK7txgtf7Ve9jlds8wX1A"
+    },
+    {
+      "path": "raw/jwks-a.json",
+      "role": "raw response or proof",
+      "sha256": "sha256:PW1pGChxVspb7tW6YMvs_u1E0LXodr-O4ciTT-b7inY"
+    },
+    {
+      "path": "raw/jwks-ab.json",
+      "role": "raw response or proof",
+      "sha256": "sha256:SwXnavL_ehrqR_rkoUSMkXHcQLt0xg469pMluQ_6cEg"
+    },
+    {
+      "path": "raw/jwks-b.json",
+      "role": "raw response or proof",
+      "sha256": "sha256:JGMh3sSghngOL3CwzJ2xWhcK7txgtf7Ve9jlds8wX1A"
+    },
+    {
+      "path": "raw/key-loss-a.json",
+      "role": "raw response or proof",
+      "sha256": "sha256:BPKw-8k1HDUMUGapfmKr08DbVfdOqIZHSUD-QQYn604"
+    },
+    {
+      "path": "raw/key-rotation.cose",
+      "role": "raw response or proof",
+      "sha256": "sha256:tUNrAE0-E_i2K69uX-cgPhm6s216ApXBjahU8uaP1SU"
+    },
+    {
+      "path": "raw/registry-listing-c.json",
+      "role": "raw response or proof",
+      "sha256": "sha256:iWrBFkckCUBdF7VdJwU6Y1kZsehSZoVDlqgMxdeZ4OU"
+    },
+    {
+      "path": "raw/tls-leaf-agent.example.com.der",
+      "role": "raw response or proof",
+      "sha256": "sha256:Hdy1nXIml44RSNdTqOuxzmup67oUTMxC_RQQ2kVn0e0"
+    },
+    {
+      "path": "records/01-s1-a-present-1.cose",
+      "role": "record",
+      "sha256": "sha256:j-94-eLlgeqr2BmjwEzKtaIgLPKdB_rOqLI4KIVYeFE"
+    },
+    {
+      "path": "records/01-s1-a-present-1.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:hihXN3gsylQ80Fw7x6J8ZrA4Ux9V_5UD_0Ji9iszznw"
+    },
+    {
+      "path": "records/02-s1-a-present-2.cose",
+      "role": "record",
+      "sha256": "sha256:UkDBzXs7A-uXeHjkPfeNx1YOaAyPxHYjvLrJnnxk6bo"
+    },
+    {
+      "path": "records/02-s1-a-present-2.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:BpQR7NafeJHKQ-HJYDWOqtMBTc11LNvKOJ9zauIF4cA"
+    },
+    {
+      "path": "records/03-s1-a-present-3.cose",
+      "role": "record",
+      "sha256": "sha256:HnCavBDtmnJhDamUSkplLDL88ke2mIfWM8b8O46PtFc"
+    },
+    {
+      "path": "records/03-s1-a-present-3.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:8NLzqKA8rvnJcRUtKLNQLVKDrR_hiipuxZOlt3bcjmY"
+    },
+    {
+      "path": "records/04-s1-unavailable-1.cose",
+      "role": "record",
+      "sha256": "sha256:VodNTnCmmpd_N7dDeXeTyJ3kFA2CMAbkc7d7dOAP2gA"
+    },
+    {
+      "path": "records/04-s1-unavailable-1.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:52VJqGq4-K34WDCgLbyFNc118aBmJsxkCK0ZWICC7z0"
+    },
+    {
+      "path": "records/05-s1-unavailable-2.cose",
+      "role": "record",
+      "sha256": "sha256:PrKibUuHkUUc7sGJu7EwhDu0tyl0Ax_8GYK5cmiIM4E"
+    },
+    {
+      "path": "records/05-s1-unavailable-2.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:n_L046g857JlqLFSkWkyMeG2vUQ_QzRO0IJl-3mKykM"
+    },
+    {
+      "path": "records/06-s1-a-present-4.cose",
+      "role": "record",
+      "sha256": "sha256:JhoIJFCskULVPojDEzaqCWgFISb_eigoBkW1qS_qQnM"
+    },
+    {
+      "path": "records/06-s1-a-present-4.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:vESd38q1SAKqRqPb3H4-yuwdp1JLI1K3jhIf_xdBOBA"
+    },
+    {
+      "path": "records/07-s1-b-present-1.cose",
+      "role": "record",
+      "sha256": "sha256:B5FGSCwFhAmWZgDwEceUbi8RJczuhQ3-Kh-1Os3Wk6Q"
+    },
+    {
+      "path": "records/07-s1-b-present-1.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:mDDuJVmcgXXfRVIk5-EtrqOhvUWdtKwAXEx0X18vs1I"
+    },
+    {
+      "path": "records/08-rotation-a-to-b.cose",
+      "role": "record",
+      "sha256": "sha256:3Uuld2RzLKcKNUEWhKrHVXNiBS7y8GdLt8-yWx4VuhY"
+    },
+    {
+      "path": "records/08-rotation-a-to-b.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:Dxhz77NCgDvu8ErhgAexbqCUhVNSvbcHXOERyTACJjk"
+    },
+    {
+      "path": "records/09-s1-a-present-5.cose",
+      "role": "record",
+      "sha256": "sha256:mjPWqgYk1ct-i2sVF7YiZ4xufVEEbEP1LM7WV53GOxc"
+    },
+    {
+      "path": "records/09-s1-a-present-5.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:VBnoYwjD_dWC1arWh9dxbljH5vF4YFvEC6Fne5lkO4I"
+    },
+    {
+      "path": "records/10-s1-b-present-2.cose",
+      "role": "record",
+      "sha256": "sha256:2e4lNp5XvFShFF5IpMtE07rxeOVRVUrGClLdefxvej0"
+    },
+    {
+      "path": "records/10-s1-b-present-2.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:sxP46qo4F0o_YaLRUwR61O8R4DSKlzJ8DbUD-WRwWiQ"
+    },
+    {
+      "path": "records/11-s1-a-absent-conflict.cose",
+      "role": "record",
+      "sha256": "sha256:txbHyZXaKDXi2LHUK53dSmvu09WBZOwmXl4-NKnQEZ4"
+    },
+    {
+      "path": "records/11-s1-a-absent-conflict.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:OHOILLKjOs_WJ1bg_dGfu92mNDmq6kMMyrdgZuvFUz4"
+    },
+    {
+      "path": "records/12-s1-a-present-6.cose",
+      "role": "record",
+      "sha256": "sha256:88nKAyOc9OnRchUlMBCDIkG3rAgY31RRcZtrn1ir_PU"
+    },
+    {
+      "path": "records/12-s1-a-present-6.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:fnIvpNBpOCFYwegL2PTSqo_blw07cJEAwYHdIlWlaNg"
+    },
+    {
+      "path": "records/13-s1-b-present-3.cose",
+      "role": "record",
+      "sha256": "sha256:VFFLnxsgLN4fJKasWCPWs6xRkktdTzvTBMMpd_GFvCE"
+    },
+    {
+      "path": "records/13-s1-b-present-3.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:5UMgz_qExQy2x_5oHDg4oy2zGYK6qFSR-YMgGQ49zEo"
+    },
+    {
+      "path": "records/14-s1-a-absent-at-endpoint.cose",
+      "role": "record",
+      "sha256": "sha256:HjABaChdJ92KRie_3YA1e3vAPpQxFzcCYcbaSyBYYjU"
+    },
+    {
+      "path": "records/14-s1-a-absent-at-endpoint.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:ylWyxXCxY9yBcF8hQMt81-ABAHHV5LySKXVcaE2Kru8"
+    },
+    {
+      "path": "records/15-rotation-a-to-c-registry.cose",
+      "role": "record",
+      "sha256": "sha256:ce4n_vKGk4S4LWAiTzjnVS8sQ7HpjlyasC8JtzpLWF0"
+    },
+    {
+      "path": "records/15-rotation-a-to-c-registry.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:jMze1XQlExVJqjzE804rPdOulo6B9eifBRnR714IYKo"
+    },
+    {
+      "path": "records/16-s1-a-absent-1.cose",
+      "role": "record",
+      "sha256": "sha256:u57_gSUlFjrFcZpgUIg0ZMiU66byK1795i3wGsjYq-4"
+    },
+    {
+      "path": "records/16-s1-a-absent-1.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:8Gpew5Lrj3txrxJwYeANRpK6UuhLhHnQuo99YTQrlHM"
+    },
+    {
+      "path": "records/17-s1-b-present-4.cose",
+      "role": "record",
+      "sha256": "sha256:9npMs0cJd82cl9rPr72GHYS8fPrXIvPZS2C7KQCehx4"
+    },
+    {
+      "path": "records/17-s1-b-present-4.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:msGQofOisMv6JmvRUNNRebTwHvbt0vHoTp5capzGQPs"
+    },
+    {
+      "path": "records/18-s2-b-present-1.cose",
+      "role": "record",
+      "sha256": "sha256:JWuXPqXoRBn7QnSqMBOQUbMAuGdvlWmyun0Q8UEdedk"
+    },
+    {
+      "path": "records/18-s2-b-present-1.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:P6CopFopPQ_mJGXcv7cMSsyr5egsX_FmcArAxTohoWo"
+    },
+    {
+      "path": "records/19-s2-b-present-2.cose",
+      "role": "record",
+      "sha256": "sha256:NTQ_wvh-qrwb0n6zSn8yHrOQMc30WoLNju9nrVOmQY8"
+    },
+    {
+      "path": "records/19-s2-b-present-2.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:BlH7os7WAqVR1UMmd8cXWR2m1eoTrTie43EhlFfuKwo"
+    },
+    {
+      "path": "records/20-s2-b-present-3.cose",
+      "role": "record",
+      "sha256": "sha256:3cRq9c0xi3gF5dCtY1Ap_0BGVEasXUQt0LGfEjZnDjU"
+    },
+    {
+      "path": "records/20-s2-b-present-3.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:ngcxqWJRpVniQ_X8D7BwDpNM1UelOa5bDil2jonN6bs"
+    },
+    {
+      "path": "records/21-s1-b-present-5.cose",
+      "role": "record",
+      "sha256": "sha256:gpy8A0GODdpDpjTS1itCr1hl-q5a6RXmG2oRtuVlFV0"
+    },
+    {
+      "path": "records/21-s1-b-present-5.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:Y2BRVJzv6cWp3aBrOdhkAb7fqdSbRx3DfDjARN9n4nk"
+    },
+    {
+      "path": "records/22-s2-b-present-4.cose",
+      "role": "record",
+      "sha256": "sha256:l3r4iD1eSkC5uwrI0gybn24yyu0E_ol4AgoXkomvfxg"
+    },
+    {
+      "path": "records/22-s2-b-present-4.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:-FMAqDbh3SwQpT5TmeZZs1ohoeQy8-B3CL8Hj3gTRuU"
+    },
+    {
+      "path": "records/23-s1-b-at-decision.cose",
+      "role": "record",
+      "sha256": "sha256:BM61T1YHb76TZigoA_WEas47fSHpX6Y1Ajh46sl8s4A"
+    },
+    {
+      "path": "records/23-s1-b-at-decision.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:OvlTYNohVfMe9TrUFoAN0lVUL3O8--cSPOXi45YjJ_I"
+    },
+    {
+      "path": "records/24-s1-unavailable-at-asof.cose",
+      "role": "record",
+      "sha256": "sha256:ZypMbY6tRItiWs2Nl_p80RKMXVBWgXDuJtTk04ihRAI"
+    },
+    {
+      "path": "records/24-s1-unavailable-at-asof.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:Dnx2tLeL_K1eiw9_e05Av00CcvtOV-sDGrKH9_96zk8"
+    },
+    {
+      "path": "records/25-s1-b-recorded-after-asof.cose",
+      "role": "record",
+      "sha256": "sha256:0iZyp5E9KP5cUBZLr8D2HU4aBkZKmfgOkQ256Xk9H6c"
+    },
+    {
+      "path": "records/25-s1-b-recorded-after-asof.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:dROunqQCDm2pYd4vtURKUHkPwEKYj3z1HZaVqavTB1Q"
+    },
+    {
+      "path": "records/26-loss-a-observed.cose",
+      "role": "record",
+      "sha256": "sha256:jWe8AELMUUrMx6ZqCH00R6r47KlD7HzluWT28tGwo_s"
+    },
+    {
+      "path": "records/26-loss-a-observed.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:AmscIV-12pd2faYJdS7iLeo99-HWsBpWrMins_XGYf8"
+    },
+    {
+      "path": "records/27-loss-a-supplied-correction.cose",
+      "role": "record",
+      "sha256": "sha256:VBO6EP7X9uQM6tHhXkSyYRpb9tUvQ1jsIQQ8REeeL_A"
+    },
+    {
+      "path": "records/27-loss-a-supplied-correction.payload.json",
+      "role": "record payload (readable copy)",
+      "sha256": "sha256:fFZRRGBFrStp_BgXxWT9SRdttT9qzPPrRTdyl8cCU-8"
+    },
+    {
+      "path": "trust/cosigners.json",
+      "role": "trust root (the verifier must already trust it)",
+      "sha256": "sha256:q7TyDXx-2_vAkqwJpNlH6UesHHYtMKmEtFPSjY33PB4"
+    },
+    {
+      "path": "trust/tsa-root.pem",
+      "role": "trust root (the verifier must already trust it)",
+      "sha256": "sha256:HGdqBzmaMBARa51vNehtXDmbz3G0of4oDlmkb7UknsI"
+    },
+    {
+      "path": "trust/tsa.pem",
+      "role": "trust root (the verifier must already trust it)",
+      "sha256": "sha256:lUuuVDdn1ncAnLsrnrB4D6H_qp-XhGuOL9UIyhR8KcE"
+    },
+    {
+      "path": "watch/watch-1-keys-json.cose",
+      "role": "watch declaration",
+      "sha256": "sha256:lbHUKjNL_uCe0zJhX7cTTjrnuMJuBezn0msP3FwX-Rk"
+    },
+    {
+      "path": "watch/watch-2-directory.cose",
+      "role": "watch declaration",
+      "sha256": "sha256:B3YJRE8SzS-ON9sQyKDAKWKT0Tu2Axf2hM9YKZFMBlY"
+    },
+    {
+      "path": "witness-keys.json",
+      "role": "other",
+      "sha256": "sha256:onZbwTVwyj5ZFV_lu6kARFwn9HJgNX5dw25Ah9TgSbs"
+    }
+  ]
+}

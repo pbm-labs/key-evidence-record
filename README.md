@@ -6,13 +6,14 @@ The record proves independent observation at a time. It does not prove that the 
 
 ## Status
 
-Draft v0.1, for review. Fields can change after review. v0 stays available at tag `v0`.
+Draft v0.2, for review. Fields can change after review. v0 and v0.1 stay available at tags `v0` and `v0.1`.
 
 ## Contents
 
 - [`spec.md`](spec.md): the draft specification.
-- [`schema/ker-v0.1.schema.json`](schema/ker-v0.1.schema.json): JSON Schema for the payload.
-- [`schema/profile-v0.1.schema.json`](schema/profile-v0.1.schema.json) and [`examples/profile-example.json`](examples/profile-example.json): adopter profile format and a neutral example.
+- [`schema/ker-v0.2.schema.json`](schema/ker-v0.2.schema.json): JSON Schema for the payload, the `asOf` answer and the evaluation block.
+- [`schema/profile-v0.2.schema.json`](schema/profile-v0.2.schema.json) and [`examples/profile-example.json`](examples/profile-example.json): adopter profile format and a neutral example.
+- [`examples/test-vectors/`](examples/test-vectors/): signed records, a hash chain, two anchored checkpoints, raw responses, an expected `asOf` answer, a decision record citing a record, a bundle manifest, and cases that must fail. Every check runs offline on those bytes, with OpenSSL or a CBOR reader; see its [README](examples/test-vectors/README.md). Test keys only.
 - [`LICENSE`](LICENSE): Creative Commons Attribution 4.0 International.
 
 ## How to review
@@ -21,6 +22,8 @@ Comments are welcome as issues or as inline comments on `spec.md`. Two places wh
 
 1. How to package an anchor proof so that a verifier can confirm a checkpoint offline (open point 3).
 2. How the fact types map to the formats you already store or cite (open points 2 and 6).
+
+The quickest way to judge either is the test vectors: take a citation from `decision-record.json` and check the record it names offline against `bundle.json`, without calling any service.
 
 ## Editor
 

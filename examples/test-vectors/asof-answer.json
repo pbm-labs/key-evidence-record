@@ -1,0 +1,246 @@
+{
+  "subject": "https://agent.example.com",
+  "asOf": "2026-12-04T03:00:00Z",
+  "pairs": [
+    {
+      "sourceUri": "https://agent.example.com/.well-known/http-message-signatures-directory",
+      "keyFingerprint": "sha256:_U-lCb0WSVAYlU2T8urNykWMUMImmIDHWSWcAAGyBlo",
+      "observedSince": "2026-12-03T20:00:30Z",
+      "lastConfirmedBefore": "2026-12-04T00:30:10Z",
+      "firstAbsentAfter": null,
+      "declaredInterval": "PT60M",
+      "tolerance": "PT300S",
+      "gaps": [],
+      "missedChecks": [
+        [
+          "2026-12-03T22:05:40Z",
+          "2026-12-03T23:30:00Z"
+        ]
+      ],
+      "rotations": [
+        {
+          "recordHash": "sha256:3Uuld2RzLKcKNUEWhKrHVXNiBS7y8GdLt8-yWx4VuhY",
+          "location": "https://evidence.example.com/records/08",
+          "mode": "predecessor-signature",
+          "proofChecked": "yes"
+        }
+      ],
+      "anchors": [
+        {
+          "type": "countersign-set",
+          "anchoredAt": "2026-12-04T01:05:00Z"
+        }
+      ],
+      "conflicts": [
+        {
+          "recordHash": "sha256:ce4n_vKGk4S4LWAiTzjnVS8sQ7HpjlyasC8JtzpLWF0",
+          "location": "https://evidence.example.com/records/15",
+          "type": "rotation",
+          "mode": "registry-endorsement",
+          "successorKey": "sha256:8vkN-wqTAgCBIF9bWNUlZ4qz0ywNDdx-ef1MzYGCJcE"
+        }
+      ],
+      "lossDeclarations": [],
+      "lossDeclaredLater": [],
+      "citations": [
+        {
+          "recordHash": "sha256:JWuXPqXoRBn7QnSqMBOQUbMAuGdvlWmyun0Q8UEdedk",
+          "location": "https://evidence.example.com/records/18"
+        },
+        {
+          "recordHash": "sha256:l3r4iD1eSkC5uwrI0gybn24yyu0E_ol4AgoXkomvfxg",
+          "location": "https://evidence.example.com/records/22"
+        }
+      ]
+    },
+    {
+      "sourceUri": "https://agent.example.com/.well-known/keys.json",
+      "keyFingerprint": "sha256:NtkuANEprbOeGI-r9JMlF5N6G495uZoNuZx9XrvTeQo",
+      "observedSince": "2026-12-01T00:00:05Z",
+      "lastConfirmedBefore": "2026-12-03T06:02:20Z",
+      "firstAbsentAfter": "2026-12-03T18:03:00Z",
+      "declaredInterval": "PT6H",
+      "tolerance": "PT36M",
+      "gaps": [
+        [
+          "2026-12-02T06:01:30Z",
+          "2026-12-02T20:02:00.250+02:00"
+        ]
+      ],
+      "missedChecks": [
+        [
+          "2026-12-01T12:36:20Z",
+          "2026-12-02T00:01:00Z"
+        ],
+        [
+          "2026-12-03T12:38:20Z",
+          "2026-12-03T18:03:00Z"
+        ]
+      ],
+      "rotations": [],
+      "anchors": [
+        {
+          "type": "countersign-set",
+          "anchoredAt": "2026-12-11T00:10:00Z"
+        },
+        {
+          "type": "tsa-token",
+          "anchoredAt": "2026-12-12T20:26:19Z"
+        }
+      ],
+      "conflicts": [
+        {
+          "recordHash": "sha256:HjABaChdJ92KRie_3YA1e3vAPpQxFzcCYcbaSyBYYjU",
+          "location": "https://evidence.example.com/records/14",
+          "type": "observation",
+          "keyFingerprint": "sha256:NtkuANEprbOeGI-r9JMlF5N6G495uZoNuZx9XrvTeQo",
+          "fetchedAt": "2026-12-03T06:02:20Z"
+        },
+        {
+          "recordHash": "sha256:txbHyZXaKDXi2LHUK53dSmvu09WBZOwmXl4-NKnQEZ4",
+          "location": "https://evidence.example.com/records/11",
+          "type": "observation",
+          "keyFingerprint": "sha256:NtkuANEprbOeGI-r9JMlF5N6G495uZoNuZx9XrvTeQo",
+          "fetchedAt": "2026-12-03T03:00:00Z"
+        }
+      ],
+      "lossDeclarations": [],
+      "lossDeclaredLater": [
+        {
+          "recordHash": "sha256:jWe8AELMUUrMx6ZqCH00R6r47KlD7HzluWT28tGwo_s",
+          "location": "https://evidence.example.com/records/26",
+          "claimedEffectiveFrom": "2026-12-03T00:00:00Z",
+          "recordedAt": "2026-12-05T10:00:00Z",
+          "fetchedAt": "2026-12-05T09:59:58Z"
+        },
+        {
+          "recordHash": "sha256:VBO6EP7X9uQM6tHhXkSyYRpb9tUvQ1jsIQQ8REeeL_A",
+          "location": "https://evidence.example.com/records/27",
+          "claimedEffectiveFrom": "2026-12-02T22:00:00Z",
+          "recordedAt": "2026-12-05T12:00:00Z",
+          "corrects": "sha256:jWe8AELMUUrMx6ZqCH00R6r47KlD7HzluWT28tGwo_s"
+        }
+      ],
+      "citations": [
+        {
+          "recordHash": "sha256:88nKAyOc9OnRchUlMBCDIkG3rAgY31RRcZtrn1ir_PU",
+          "location": "https://evidence.example.com/records/12"
+        },
+        {
+          "recordHash": "sha256:j-94-eLlgeqr2BmjwEzKtaIgLPKdB_rOqLI4KIVYeFE",
+          "location": "https://evidence.example.com/records/01"
+        },
+        {
+          "recordHash": "sha256:u57_gSUlFjrFcZpgUIg0ZMiU66byK1795i3wGsjYq-4",
+          "location": "https://evidence.example.com/records/16"
+        }
+      ]
+    },
+    {
+      "sourceUri": "https://agent.example.com/.well-known/keys.json",
+      "keyFingerprint": "sha256:_U-lCb0WSVAYlU2T8urNykWMUMImmIDHWSWcAAGyBlo",
+      "observedSince": "2026-12-02T20:02:00.250+02:00",
+      "lastConfirmedBefore": "2026-12-04T02:59:20.750Z",
+      "firstAbsentAfter": null,
+      "declaredInterval": "PT6H",
+      "tolerance": "PT36M",
+      "gaps": [
+        [
+          "2026-12-02T06:01:30Z",
+          "2026-12-02T20:02:00.250+02:00"
+        ]
+      ],
+      "missedChecks": [
+        [
+          "2026-12-01T12:36:20Z",
+          "2026-12-02T00:01:00Z"
+        ],
+        [
+          "2026-12-03T12:38:20Z",
+          "2026-12-03T18:03:00Z"
+        ]
+      ],
+      "rotations": [
+        {
+          "recordHash": "sha256:3Uuld2RzLKcKNUEWhKrHVXNiBS7y8GdLt8-yWx4VuhY",
+          "location": "https://evidence.example.com/records/08",
+          "mode": "predecessor-signature",
+          "proofChecked": "yes"
+        }
+      ],
+      "anchors": [
+        {
+          "type": "countersign-set",
+          "anchoredAt": "2026-12-11T00:10:00Z"
+        },
+        {
+          "type": "tsa-token",
+          "anchoredAt": "2026-12-12T20:26:19Z"
+        }
+      ],
+      "conflicts": [
+        {
+          "recordHash": "sha256:ce4n_vKGk4S4LWAiTzjnVS8sQ7HpjlyasC8JtzpLWF0",
+          "location": "https://evidence.example.com/records/15",
+          "type": "rotation",
+          "mode": "registry-endorsement",
+          "successorKey": "sha256:8vkN-wqTAgCBIF9bWNUlZ4qz0ywNDdx-ef1MzYGCJcE"
+        }
+      ],
+      "lossDeclarations": [],
+      "lossDeclaredLater": [],
+      "citations": [
+        {
+          "recordHash": "sha256:B5FGSCwFhAmWZgDwEceUbi8RJczuhQ3-Kh-1Os3Wk6Q",
+          "location": "https://evidence.example.com/records/07"
+        },
+        {
+          "recordHash": "sha256:BM61T1YHb76TZigoA_WEas47fSHpX6Y1Ajh46sl8s4A",
+          "location": "https://evidence.example.com/records/23"
+        }
+      ]
+    }
+  ],
+  "evaluation": {
+    "profile": "example-audit",
+    "profileVersion": "1.0",
+    "profileHash": "sha256:toJ7_qQ0CjASXLvJ9IeVi3bSDtDH-RAK8j5GKzHzIlE",
+    "decisionClass": "high-consequence",
+    "pairs": [
+      {
+        "sourceUri": "https://agent.example.com/.well-known/http-message-signatures-directory",
+        "keyFingerprint": "sha256:_U-lCb0WSVAYlU2T8urNykWMUMImmIDHWSWcAAGyBlo",
+        "authorization": "predecessor-signature",
+        "time": "anchored",
+        "observationAge": "PT2H29M50S",
+        "maxAgeInForce": "PT5M",
+        "decisionWindowInForce": "PT1M",
+        "observationAtDecision": "not-met"
+      },
+      {
+        "sourceUri": "https://agent.example.com/.well-known/keys.json",
+        "keyFingerprint": "sha256:NtkuANEprbOeGI-r9JMlF5N6G495uZoNuZx9XrvTeQo",
+        "authorization": "none",
+        "time": "anchored",
+        "observationAge": "PT20H57M40S",
+        "maxAgeInForce": "PT5M",
+        "decisionWindowInForce": "PT1M",
+        "observationAtDecision": "not-met"
+      },
+      {
+        "sourceUri": "https://agent.example.com/.well-known/keys.json",
+        "keyFingerprint": "sha256:_U-lCb0WSVAYlU2T8urNykWMUMImmIDHWSWcAAGyBlo",
+        "authorization": "predecessor-signature",
+        "time": "anchored",
+        "observationAge": "PT39S",
+        "maxAgeInForce": "PT5M",
+        "decisionWindowInForce": "PT1M",
+        "observationAtDecision": "met",
+        "observationAtDecisionRecord": {
+          "recordHash": "sha256:BM61T1YHb76TZigoA_WEas47fSHpX6Y1Ajh46sl8s4A",
+          "location": "https://evidence.example.com/records/23"
+        }
+      }
+    ]
+  }
+}

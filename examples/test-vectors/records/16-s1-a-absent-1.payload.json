@@ -1,0 +1,20 @@
+{
+  "version": "0.2",
+  "subject": "https://agent.example.com",
+  "recordedAt": "2026-12-03T18:03:02Z",
+  "prev": "sha256:ce4n_vKGk4S4LWAiTzjnVS8sQ7HpjlyasC8JtzpLWF0",
+  "type": "observation",
+  "sourceUri": "https://agent.example.com/.well-known/keys.json",
+  "fetchedAt": "2026-12-03T18:03:00Z",
+  "status": "absent",
+  "adapter": {
+    "name": "example-jwks",
+    "version": "1.0.0"
+  },
+  "watchDeclarationHash": "sha256:lbHUKjNL_uCe0zJhX7cTTjrnuMJuBezn0msP3FwX-Rk",
+  "keyFingerprint": "sha256:NtkuANEprbOeGI-r9JMlF5N6G495uZoNuZx9XrvTeQo",
+  "documentHash": "sha256:JGMh3sSghngOL3CwzJ2xWhcK7txgtf7Ve9jlds8wX1A",
+  "finalUri": "https://agent.example.com/.well-known/keys.json",
+  "httpStatus": 200,
+  "tlsCertFingerprint": "sha256:Hdy1nXIml44RSNdTqOuxzmup67oUTMxC_RQQ2kVn0e0"
+}

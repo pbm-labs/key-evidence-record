@@ -1,0 +1,13 @@
+{
+  "version": "0.2",
+  "subject": "https://agent.example.com",
+  "recordedAt": "2026-12-05T12:00:00Z",
+  "prev": "sha256:jWe8AELMUUrMx6ZqCH00R6r47KlD7HzluWT28tGwo_s",
+  "type": "loss-declaration",
+  "keyFingerprint": "sha256:NtkuANEprbOeGI-r9JMlF5N6G495uZoNuZx9XrvTeQo",
+  "declarer": "https://agent.example.com",
+  "declaredAt": "2026-12-05T11:45:00Z",
+  "claimedEffectiveFrom": "2026-12-02T22:00:00Z",
+  "provenance": "supplied",
+  "corrects": "sha256:jWe8AELMUUrMx6ZqCH00R6r47KlD7HzluWT28tGwo_s"
+}

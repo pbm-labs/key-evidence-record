@@ -1,0 +1,26 @@
+{
+  "_note": "TEST KEYS ONLY. The agent keys the source publishes, with their JWK thumbprints.",
+  "keys": [
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "yDBtBRY7Bit2GFTuRIT7uRxD6edb3TD0pt0Pg0CirUU",
+      "kid": "agent-key-a",
+      "thumbprint": "sha256:NtkuANEprbOeGI-r9JMlF5N6G495uZoNuZx9XrvTeQo"
+    },
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "xeeo8lPQ4AA00QYJEHpi-4hzHlNIVwGG1YfSbmFbZGU",
+      "kid": "agent-key-b",
+      "thumbprint": "sha256:_U-lCb0WSVAYlU2T8urNykWMUMImmIDHWSWcAAGyBlo"
+    },
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "REBV5ZZbEXqNCxIAK1FCtILwH1Mbk48PWmjXNN2DlRk",
+      "kid": "agent-key-c",
+      "thumbprint": "sha256:8vkN-wqTAgCBIF9bWNUlZ4qz0ywNDdx-ef1MzYGCJcE"
+    }
+  ]
+}

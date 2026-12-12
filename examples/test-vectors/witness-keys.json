@@ -1,0 +1,23 @@
+{
+  "_note": "TEST KEYS ONLY. Non-normative layout of a witness key set.",
+  "witness": "https://witness.example.org",
+  "operator": "Example Witness Operator (TEST)",
+  "keys": [
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "yY-_Xdg2BLeek9p8ulgPmUT6WrhOFapzhNTkDmmg50A",
+      "kid": "w-rec-1",
+      "use": "record-signing",
+      "validFrom": "2026-11-01T00:00:00Z"
+    },
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "inM6KfeYEz5eZqX90qZhAnvKgdlwNDrk2Ig6JOm-6yw",
+      "kid": "w-log-1",
+      "use": "log-signing",
+      "validFrom": "2026-11-01T00:00:00Z"
+    }
+  ]
+}

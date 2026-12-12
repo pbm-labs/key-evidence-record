@@ -1,0 +1,11 @@
+{
+  "keys": [
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "yDBtBRY7Bit2GFTuRIT7uRxD6edb3TD0pt0Pg0CirUU",
+      "kid": "agent-key-a",
+      "use": "sig"
+    }
+  ]
+}

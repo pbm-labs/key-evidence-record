@@ -1,0 +1,14 @@
+{
+  "version": "0.2",
+  "subject": "https://agent.example.com",
+  "recordedAt": "2026-12-03T09:00:02Z",
+  "prev": "sha256:HjABaChdJ92KRie_3YA1e3vAPpQxFzcCYcbaSyBYYjU",
+  "type": "rotation",
+  "sourceUri": "https://registry.example.net/agents/agent.example.com",
+  "fetchedAt": "2026-12-03T09:00:00Z",
+  "mode": "registry-endorsement",
+  "predecessorKey": "sha256:NtkuANEprbOeGI-r9JMlF5N6G495uZoNuZx9XrvTeQo",
+  "successorKey": "sha256:8vkN-wqTAgCBIF9bWNUlZ4qz0ywNDdx-ef1MzYGCJcE",
+  "proofHash": "sha256:iWrBFkckCUBdF7VdJwU6Y1kZsehSZoVDlqgMxdeZ4OU",
+  "proofChecked": "yes"
+}

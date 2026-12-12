@@ -1,0 +1,20 @@
+{
+  "checkpointCose": "0oRYPqQBJwNwYXBwbGljYXRpb24vanNvbgRHdy1sb2ctMQ-hAXgbaHR0cHM6Ly93aXRuZXNzLmV4YW1wbGUub3JnoFiReyJoZWFkIjoic2hhMjU2OmwzcjRpRDFlU2tDNXV3ckkwZ3libjI0eXl1MEVfb2w0QWdvWGtvbXZmeGciLCJpc3N1ZWRBdCI6IjIwMjYtMTItMDRUMDE6MDA6MDBaIiwic2l6ZSI6MjIsIndpdG5lc3MiOiJodHRwczovL3dpdG5lc3MuZXhhbXBsZS5vcmcifVhAQwn-s6tq4_zfCIqqZiUdxTEK5GsdCakiH0gWeECa4PWowE8NQAfEgOCwEx5XhysBnrWqmIT7P9qPpTwCNMuvCA",
+  "checkpointHash": "sha256:r24a7S0lcarooGSq7gMBybkgyZUpoNFfOSZTdJjz-WY",
+  "checkpoint": {
+    "witness": "https://witness.example.org",
+    "head": "sha256:l3r4iD1eSkC5uwrI0gybn24yyu0E_ol4AgoXkomvfxg",
+    "size": 22,
+    "issuedAt": "2026-12-04T01:00:00Z"
+  },
+  "anchors": [
+    {
+      "type": "countersign-set",
+      "issuer": "cosigner-1, cosigner-2 of 3 (TEST)",
+      "anchoredAt": "2026-12-04T01:05:00Z",
+      "anchoredHash": "sha256:r24a7S0lcarooGSq7gMBybkgyZUpoNFfOSZTdJjz-WY",
+      "proofHash": "sha256:2xQzZ59PfGPfgWZ9DG7f1Iaff3WMhVjTIyhq-6m76Ys",
+      "proof": "glic0oRYIaMBJwNwYXBwbGljYXRpb24vanNvbgRKY29zaWduZXItMaBYMnNoYTI1NjpyMjRhN1MwbGNhcm9vR1NxN2dNQnlia2d5WlVwb05GZk9TWlRkSmp6LVdZWEDe0M87X5AHSrphl0Feld7UC1tJTy6ikg5JVAgO3VFuDA3SFBjiy7WEsf_4SD7II8xh7xXA2UAmfZyK66k5FUYBWJzShFghowEnA3BhcHBsaWNhdGlvbi9qc29uBEpjb3NpZ25lci0yoFgyc2hhMjU2OnIyNGE3UzBsY2Fyb29HU3E3Z01CeWJrZ3laVXBvTkZmT1NaVGRKanotV1lYQG5wGSODBU8_Ywz8t9qCn8JQvAL3wb7S-gtag2qNjTh1dZJoTEgu2_PNa3H_Vsu0Mk2VFzwMsNCHa_6K3VuoLgY"
+    }
+  ]
+}

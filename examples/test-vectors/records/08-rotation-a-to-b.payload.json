@@ -1,0 +1,14 @@
+{
+  "version": "0.2",
+  "subject": "https://agent.example.com",
+  "recordedAt": "2026-12-02T18:05:00Z",
+  "prev": "sha256:B5FGSCwFhAmWZgDwEceUbi8RJczuhQ3-Kh-1Os3Wk6Q",
+  "type": "rotation",
+  "sourceUri": "https://agent.example.com/.well-known/key-rotation.cose",
+  "fetchedAt": "2026-12-02T18:04:58Z",
+  "mode": "predecessor-signature",
+  "predecessorKey": "sha256:NtkuANEprbOeGI-r9JMlF5N6G495uZoNuZx9XrvTeQo",
+  "successorKey": "sha256:_U-lCb0WSVAYlU2T8urNykWMUMImmIDHWSWcAAGyBlo",
+  "proofHash": "sha256:tUNrAE0-E_i2K69uX-cgPhm6s216ApXBjahU8uaP1SU",
+  "proofChecked": "yes"
+}

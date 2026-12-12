@@ -1,0 +1,27 @@
+{
+  "_note": "TEST KEYS ONLY. Key sets of the checkpoint cosigners; a verifier must already trust them.",
+  "threshold": 2,
+  "cosigners": [
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "ApwOc0I5I5q1ZAbNUOhpLQYy5a6UXeR33bU-yUEWuMY",
+      "kid": "cosigner-1",
+      "operator": "Example Cosigner 1 (TEST)"
+    },
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "-KNHRhg1bRp_nQE6NQeCJKeiOU4eJAp_HXROti-Ca4k",
+      "kid": "cosigner-2",
+      "operator": "Example Cosigner 2 (TEST)"
+    },
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "yt975dtuH5TulxAykX79o9a5UDBfZhLqP2lN85p8WdQ",
+      "kid": "cosigner-3",
+      "operator": "Example Cosigner 3 (TEST)"
+    }
+  ]
+}

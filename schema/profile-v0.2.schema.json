@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/pbm-labs/key-evidence-record/v0.1/schema/profile-v0.1.schema.json",
-  "title": "Key Evidence Record v0.1 adopter profile",
+  "$id": "https://raw.githubusercontent.com/pbm-labs/key-evidence-record/v0.2/schema/profile-v0.2.schema.json",
+  "title": "Key Evidence Record v0.2 adopter profile",
   "description": "What one use requires from Key Evidence Records and what its consumers accept. A profile narrows the spec; it never changes a field's meaning or adds a status value. One file can serve both roles: the adopter part (facts, fields, formats, subject forms, anchor types) and the evaluation part (axes, decision classes).",
   "type": "object",
   "required": [
@@ -22,7 +22,7 @@
       "type": "string"
     },
     "kerVersion": {
-      "const": "0.1"
+      "const": "0.2"
     },
     "subjectForms": {
       "description": "Which subject forms consumers query.",
@@ -51,6 +51,7 @@
       }
     },
     "requiredObservationFields": {
+      "description": "Optional Observation fields this use requires, of an Observation with status present or absent. An Observation with status unavailable may still carry such fields when it has them, for example httpStatus with reason http-error, but a profile cannot require them of it. watchDeclarationHash is the exception: it does not depend on reaching the source, so a profile that requires it requires it of every Observation made under a watch.",
       "type": "array",
       "uniqueItems": true,
       "items": {
@@ -84,6 +85,10 @@
               "type": "string"
             }
           }
+        },
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-": true
         }
       }
     },
@@ -109,6 +114,10 @@
               "minimum": 0,
               "description": "0 accepts answers with no anchor; 1 or more requires anchored time."
             }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
           }
         },
         "authorization": {
@@ -129,12 +138,20 @@
               "type": "boolean",
               "description": "Accept answers with no authorization evidence, as long as the answer says so."
             }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
           }
         }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
       }
     },
     "decisionClasses": {
-      "description": "Maximum observation age per class of decision. The evaluation records the age achieved and the limit in force.",
+      "description": "Maximum observation age per class of decision. Names are unique within a profile; JSON Schema cannot express that, so the verifier checks it. The evaluation records the age achieved and the limit in force.",
       "type": "array",
       "items": {
         "type": "object",
@@ -144,24 +161,67 @@
         ],
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "maxObservationAge": {
             "$ref": "#/$defs/duration"
           },
           "requireObservationAtDecision": {
             "type": "boolean"
+          },
+          "decisionWindow": {
+            "$ref": "#/$defs/duration",
+            "description": "With requireObservationAtDecision: an Observation of the pair with status present or absent must have fetchedAt within this duration before the time asked."
+          }
+        },
+        "additionalProperties": false,
+        "if": {
+          "properties": {
+            "requireObservationAtDecision": {
+              "const": true
+            }
+          },
+          "required": [
+            "requireObservationAtDecision"
+          ]
+        },
+        "then": {
+          "required": [
+            "decisionWindow"
+          ]
+        },
+        "patternProperties": {
+          "^x-": true
+        },
+        "dependentSchemas": {
+          "decisionWindow": {
+            "required": [
+              "requireObservationAtDecision"
+            ],
+            "properties": {
+              "requireObservationAtDecision": {
+                "const": true
+              }
+            }
           }
         }
-      }
+      },
+      "minItems": 1
+    },
+    "$schema": {
+      "type": "string"
     }
   },
   "$defs": {
     "duration": {
       "type": "string",
-      "pattern": "^P(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?(?:T(?:[0-9]+H(?:[0-9]+M)?(?:[0-9]+S)?|[0-9]+M(?:[0-9]+S)?|[0-9]+S))?$",
-      "minLength": 3,
-      "description": "ISO 8601 duration. Pattern avoids lookahead so it runs in RE2-based validators."
+      "pattern": "^P(?:[0-9]+W|[0-9]+D(?:T(?:[0-9]+H(?:[0-9]+M)?(?:[0-9]+S)?|[0-9]+M(?:[0-9]+S)?|[0-9]+S))?|T(?:[0-9]+H(?:[0-9]+M)?(?:[0-9]+S)?|[0-9]+M(?:[0-9]+S)?|[0-9]+S))$",
+      "description": "ISO 8601 duration in weeks alone, or in days, hours, minutes and seconds; years and months are not used because they cannot be compared with hours. Pattern avoids lookahead so it runs in RE2-based validators."
     }
+  },
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": true
   }
 }

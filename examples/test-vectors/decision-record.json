@@ -1,0 +1,16 @@
+{
+  "_note": "Non-normative. A relying party's own decision record, citing the Key Evidence Record it relied on.",
+  "decisionId": "D-2026-12-04-0001",
+  "decidedAt": "2026-12-04T03:00:00Z",
+  "subject": "https://agent.example.com",
+  "decisionClass": "high-consequence",
+  "keyFingerprint": "sha256:_U-lCb0WSVAYlU2T8urNykWMUMImmIDHWSWcAAGyBlo",
+  "evidence": {
+    "citation": {
+      "recordHash": "sha256:BM61T1YHb76TZigoA_WEas47fSHpX6Y1Ajh46sl8s4A",
+      "location": "https://evidence.example.com/records/23"
+    },
+    "profile": "example-audit",
+    "profileHash": "sha256:toJ7_qQ0CjASXLvJ9IeVi3bSDtDH-RAK8j5GKzHzIlE"
+  }
+}

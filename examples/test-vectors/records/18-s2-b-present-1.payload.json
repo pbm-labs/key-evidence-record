@@ -1,0 +1,20 @@
+{
+  "version": "0.2",
+  "subject": "https://agent.example.com",
+  "recordedAt": "2026-12-03T20:00:32Z",
+  "prev": "sha256:9npMs0cJd82cl9rPr72GHYS8fPrXIvPZS2C7KQCehx4",
+  "type": "observation",
+  "sourceUri": "https://agent.example.com/.well-known/http-message-signatures-directory",
+  "fetchedAt": "2026-12-03T20:00:30Z",
+  "status": "present",
+  "adapter": {
+    "name": "example-jwks",
+    "version": "1.0.0"
+  },
+  "watchDeclarationHash": "sha256:B3YJRE8SzS-ON9sQyKDAKWKT0Tu2Axf2hM9YKZFMBlY",
+  "keyFingerprint": "sha256:_U-lCb0WSVAYlU2T8urNykWMUMImmIDHWSWcAAGyBlo",
+  "documentHash": "sha256:JGMh3sSghngOL3CwzJ2xWhcK7txgtf7Ve9jlds8wX1A",
+  "finalUri": "https://agent.example.com/.well-known/http-message-signatures-directory",
+  "httpStatus": 200,
+  "tlsCertFingerprint": "sha256:Hdy1nXIml44RSNdTqOuxzmup67oUTMxC_RQQ2kVn0e0"
+}

@@ -1,0 +1,15 @@
+{
+  "version": "0.2",
+  "subject": "https://agent.example.com",
+  "recordedAt": "2026-12-05T10:00:00Z",
+  "prev": "sha256:0iZyp5E9KP5cUBZLr8D2HU4aBkZKmfgOkQ256Xk9H6c",
+  "type": "loss-declaration",
+  "sourceUri": "https://agent.example.com/.well-known/key-loss.json",
+  "fetchedAt": "2026-12-05T09:59:58Z",
+  "keyFingerprint": "sha256:NtkuANEprbOeGI-r9JMlF5N6G495uZoNuZx9XrvTeQo",
+  "declarer": "https://agent.example.com",
+  "declaredAt": "2026-12-05T09:30:00Z",
+  "claimedEffectiveFrom": "2026-12-03T00:00:00Z",
+  "evidenceHash": "sha256:BPKw-8k1HDUMUGapfmKr08DbVfdOqIZHSUD-QQYn604",
+  "provenance": "observed"
+}

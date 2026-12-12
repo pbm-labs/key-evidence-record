@@ -1,0 +1,17 @@
+{
+  "version": "0.2",
+  "subject": "https://agent.example.com",
+  "recordedAt": "2026-12-02T06:01:40Z",
+  "prev": "sha256:HnCavBDtmnJhDamUSkplLDL88ke2mIfWM8b8O46PtFc",
+  "type": "observation",
+  "sourceUri": "https://agent.example.com/.well-known/keys.json",
+  "fetchedAt": "2026-12-02T06:01:30Z",
+  "status": "unavailable",
+  "adapter": {
+    "name": "example-jwks",
+    "version": "1.0.0"
+  },
+  "watchDeclarationHash": "sha256:lbHUKjNL_uCe0zJhX7cTTjrnuMJuBezn0msP3FwX-Rk",
+  "reason": "timeout",
+  "reasonDetail": "no response within 10 s"
+}
