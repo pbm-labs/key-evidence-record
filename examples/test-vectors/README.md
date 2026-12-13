@@ -112,7 +112,20 @@ Replacing only the bytes of the unprotected header item in `level2/01-with-recei
 | `negative/profiles/unknown-field.json` | A misspelled field: the closed profile schema rejects it |
 | `negative/profiles/window-with-false-flag.json` | A decision window with the requirement set to false: the schema rejects it |
 | `negative/profiles/schema-inside-class.json` | `$schema` inside a decision class: the schema rejects it |
-| `negative/profiles/duplicate-class-name.json` | Two classes with the same name: the schema accepts it, and the verifier's uniqueness rule rejects it |
+| `negative/profiles/duplicate-class-name.json` | Two classes with the same name: the schema accepts it, and `check-class-names.py` rejects it |
+
+## Class names
+
+JSON Schema cannot say that two decision classes must not share a name, so that check lives outside the schema. `check-class-names.py` is a reference for that one rule. It is not listed in `bundle.json`, because it is not evidence, and it does not check the rest of a profile.
+
+From this directory:
+
+```sh
+python3 check-class-names.py ../profile-example.json
+python3 check-class-names.py negative/profiles/duplicate-class-name.json
+```
+
+The first prints `ok` and exits 0. The second names the repeated class and exits 1.
 
 ## Choices made only for these vectors
 

@@ -13,7 +13,7 @@ Draft v0.2, for review. Fields can change after review. v0 and v0.1 stay availab
 - [`spec.md`](spec.md): the draft specification.
 - [`schema/ker-v0.2.schema.json`](schema/ker-v0.2.schema.json): JSON Schema for the payload, the `asOf` answer and the evaluation block.
 - [`schema/profile-v0.2.schema.json`](schema/profile-v0.2.schema.json) and [`examples/profile-example.json`](examples/profile-example.json): adopter profile format and a neutral example.
-- [`examples/test-vectors/`](examples/test-vectors/): signed records, a hash chain, two anchored checkpoints, raw responses, an expected `asOf` answer, a decision record citing a record, a bundle manifest, and cases that must fail. Every check runs offline on those bytes, with OpenSSL or a CBOR reader; see its [README](examples/test-vectors/README.md). Test keys only.
+- [`examples/test-vectors/`](examples/test-vectors/): signed records, a hash chain, two anchored checkpoints, raw responses, an expected `asOf` answer, a decision record citing a record, a bundle manifest, and cases that must fail. [`check-class-names.py`](examples/test-vectors/check-class-names.py) is the reference check for the one profile rule the schema cannot express. Every check runs offline on those bytes, with OpenSSL or a CBOR reader; see its [README](examples/test-vectors/README.md). Test keys only.
 - [`LICENSE`](LICENSE): Creative Commons Attribution 4.0 International.
 
 ## How to review
