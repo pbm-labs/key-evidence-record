@@ -1,7 +1,7 @@
 {
   "profileVersion": "0.1-draft",
   "name": "agentbadge-scan-verdict",
-  "description": "Draft for review, not published AgentBadge policy. What a scan-verdict consumer requires when a verdict cites which key an independent witness saw for an agent. Grades stay separate. The durations are placeholders, for correction.",
+  "description": "Draft for review, not published AgentBadge policy. What a scan-verdict consumer accepts when a verdict cites which key an independent observer saw for an agent. Observation, rotation and timestamp stay separate grades. Time is anchored. Authorization may be absent when the answer says so.",
   "kerVersion": "0.2",
   "subjectForms": [
     "https-origin",
@@ -16,20 +16,11 @@
   "requiredObservationFields": [
     "watchDeclarationHash"
   ],
-  "sourceFormats": [
-    {
-      "format": "jwks",
-      "adapters": [
-        "example-jwks"
-      ]
-    }
-  ],
   "anchorTypes": [
     "tsa-token",
     "evm-receipt-proof",
     "countersign-set"
   ],
-  "maxDeclaredInterval": "PT24H",
   "axes": {
     "time": {
       "minAnchors": 1
@@ -42,11 +33,5 @@
       ],
       "allowNone": true
     }
-  },
-  "decisionClasses": [
-    {
-      "name": "scan-verdict",
-      "maxObservationAge": "PT24H"
-    }
-  ]
+  }
 }
