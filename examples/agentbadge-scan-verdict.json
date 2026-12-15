@@ -1,0 +1,52 @@
+{
+  "profileVersion": "0.1-draft",
+  "name": "agentbadge-scan-verdict",
+  "description": "Draft for review, not published AgentBadge policy. What a scan-verdict consumer requires when a verdict cites which key an independent witness saw for an agent. Grades stay separate. The durations are placeholders, for correction.",
+  "kerVersion": "0.2",
+  "subjectForms": [
+    "https-origin",
+    "did",
+    "agent-uri"
+  ],
+  "facts": [
+    "observation",
+    "rotation",
+    "timestamp"
+  ],
+  "requiredObservationFields": [
+    "watchDeclarationHash"
+  ],
+  "sourceFormats": [
+    {
+      "format": "jwks",
+      "adapters": [
+        "example-jwks"
+      ]
+    }
+  ],
+  "anchorTypes": [
+    "tsa-token",
+    "evm-receipt-proof",
+    "countersign-set"
+  ],
+  "maxDeclaredInterval": "PT24H",
+  "axes": {
+    "time": {
+      "minAnchors": 1
+    },
+    "authorization": {
+      "acceptedModes": [
+        "predecessor-signature",
+        "registry-endorsement",
+        "observed-only"
+      ],
+      "allowNone": true
+    }
+  },
+  "decisionClasses": [
+    {
+      "name": "scan-verdict",
+      "maxObservationAge": "PT24H"
+    }
+  ]
+}
