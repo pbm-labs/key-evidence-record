@@ -1,7 +1,7 @@
 {
-  "profileVersion": "0.1-draft",
+  "profileVersion": "0.2-draft",
   "name": "auctaine-sign-in-audit",
-  "description": "Draft for review, not published Auctaine policy. What an auditor requires when checking which key a third party was publishing at the time a sign-in or a signature was accepted. The durations are the worked-example values, for correction.",
+  "description": "Auctaine's defaults for checking which key an identity provider was publishing when a sign-in or a signature was accepted. Not published Auctaine policy. A firm may set stricter values in its own settings, never looser. The adapter reads the provider's discovery document and then the jwks_uri it names. finalUri is the key set's address after redirects. tlsCertFingerprint is the leaf presented on that connection; a provider behind a CDN may show a different leaf from one observation to the next.",
   "kerVersion": "0.2",
   "subjectForms": [
     "https-origin"
@@ -21,7 +21,7 @@
     {
       "format": "jwks",
       "adapters": [
-        "example-jwks"
+        "auctaine-oidc-keys"
       ]
     }
   ],
@@ -29,7 +29,7 @@
     "tsa-token",
     "countersign-set"
   ],
-  "maxDeclaredInterval": "PT6H",
+  "maxDeclaredInterval": "PT5M",
   "axes": {
     "time": {
       "minAnchors": 1
@@ -44,11 +44,11 @@
   "decisionClasses": [
     {
       "name": "routine",
-      "maxObservationAge": "PT24H"
+      "maxObservationAge": "PT10M"
     },
     {
       "name": "high-consequence",
-      "maxObservationAge": "PT5M",
+      "maxObservationAge": "PT1M",
       "requireObservationAtDecision": true,
       "decisionWindow": "PT1M"
     }
