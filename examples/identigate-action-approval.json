@@ -1,0 +1,67 @@
+{
+  "profileVersion": "0.1-draft",
+  "name": "identigate-action-approval",
+  "description": "Draft for review, not published IdentiGate policy. A relying party asks a verified person to approve or deny an agent action with POST /relying-party/v1/request-approval on partner API 1.9.0. The staging base is https://core-staging.identigate.com. context is opaque to IdentiGate. The APPROVAL_RESULT callback echoes it, and the signed ASiC-E statement binds it with the approval id, the approver, the decision and the action. userId is the person who answers. The agent's published key goes in context as keyFingerprint, beside actionRef and requestId from the staging guide, and beside a citation of recordHash and location. receiptHash is added only when the record has a Level 2 receipt. The container carries the person's signature, the trusted timestamp of the decision and the certificate status. The cited record is an observation of that key at an https origin or a DID document, and the observation's time is anchored. expiresInSeconds is how long the person has to answer. This profile sets no limit on how old the observation may be. A verifier accepts the action when decision is APPROVED, validates the container offline, fetches the record at location, and checks its bytes against recordHash and its keyFingerprint against the one in context. decidedAt is when the person answered. fetchedAt is when the source was read. EXPIRED and CANCELLED carry no container.",
+  "kerVersion": "0.2",
+  "subjectForms": [
+    "https-origin",
+    "did"
+  ],
+  "facts": [
+    "observation",
+    "timestamp"
+  ],
+  "axes": {
+    "time": {
+      "minAnchors": 1
+    },
+    "authorization": {
+      "acceptedModes": [
+        "observed-only"
+      ],
+      "allowNone": true
+    }
+  },
+  "x-identigateApproval": {
+    "apiVersion": "1.9.0",
+    "stagingBase": "https://core-staging.identigate.com",
+    "request": "POST /relying-party/v1/request-approval",
+    "requestFields": [
+      "token",
+      "userId",
+      "title",
+      "message",
+      "context",
+      "callbackUrl",
+      "expiresInSeconds"
+    ],
+    "contextFields": [
+      "actionRef",
+      "requestId",
+      "keyFingerprint",
+      "recordHash",
+      "location"
+    ],
+    "contextFieldsLevel2": [
+      "receiptHash"
+    ],
+    "callback": "APPROVAL_RESULT",
+    "callbackFields": [
+      "approvalId",
+      "decision",
+      "approved",
+      "userId",
+      "decidedAt",
+      "context",
+      "container"
+    ],
+    "signedDecisions": [
+      "APPROVED",
+      "DENIED"
+    ],
+    "decisionsWithoutContainer": [
+      "EXPIRED",
+      "CANCELLED"
+    ]
+  }
+}
