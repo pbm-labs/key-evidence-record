@@ -1,0 +1,7 @@
+{
+  "version": "0.2",
+  "sourceUri": "https://idp.example.com/.well-known/openid-configuration",
+  "subject": "https://idp.example.com",
+  "declaredInterval": "PT5M",
+  "startedAt": "2026-12-16T14:45:00Z"
+}

@@ -1,3 +1,4 @@
 # The test vectors are verified byte for byte: hashes, signatures and the chain
 # all depend on the exact bytes. Never translate line endings on checkout.
 examples/test-vectors/** -text
+examples/auctaine-vectors/** -text

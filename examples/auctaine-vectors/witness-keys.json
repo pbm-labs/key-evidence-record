@@ -1,0 +1,21 @@
+{
+  "_note": "TEST KEYS ONLY. Not the keys in examples/test-vectors.",
+  "witness": "https://witness.example.org",
+  "operator": "Example Witness Operator (TEST)",
+  "keys": [
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "kqrLRMyjDpH-PlE0v17qy6CU50JIru6Yg0Nw_tpWjac",
+      "kid": "w-rec-auctaine",
+      "use": "record-signing"
+    },
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "hORrPizQMG9l3spLCwtXLJ4lFaA3UlUWpXmaKklZSgg",
+      "kid": "w-log-auctaine",
+      "use": "log-signing"
+    }
+  ]
+}

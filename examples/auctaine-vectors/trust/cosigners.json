@@ -1,0 +1,27 @@
+{
+  "_note": "TEST KEYS ONLY. A verifier must already trust these cosigners.",
+  "threshold": 2,
+  "cosigners": [
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "nzC1ajkMSEjxOwk1KUxf2TuSWZJImCtls-zhEAA7G_s",
+      "kid": "cosigner-1",
+      "operator": "Example Cosigner 1 (TEST)"
+    },
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "vYBLdeqtm6D-YMg_n7DJB_tnZGUNw89NrXHn0ZJXLC0",
+      "kid": "cosigner-2",
+      "operator": "Example Cosigner 2 (TEST)"
+    },
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "-JBUjO6YAXvf6mCdGhreQIQlyqSm7AJPz7UelzQZu0s",
+      "kid": "cosigner-3",
+      "operator": "Example Cosigner 3 (TEST)"
+    }
+  ]
+}

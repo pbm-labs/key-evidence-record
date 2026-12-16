@@ -1,0 +1,58 @@
+{
+  "subject": "https://idp.example.com",
+  "asOf": "2026-12-16T15:04:00Z",
+  "pairs": [
+    {
+      "sourceUri": "https://idp.example.com/.well-known/openid-configuration",
+      "keyFingerprint": "sha256:7miS_9wZPCpDwYSUwJvYK5AZ08-6uMB8UDj-ztJIj4Y",
+      "observedSince": "2026-12-16T14:45:00Z",
+      "lastConfirmedBefore": "2026-12-16T14:59:20Z",
+      "firstAbsentAfter": null,
+      "declaredInterval": "PT5M",
+      "tolerance": "PT30S",
+      "gaps": [],
+      "missedChecks": [],
+      "rotations": [],
+      "anchors": [
+        {
+          "type": "tsa-token",
+          "anchoredAt": "2026-12-16T19:54:13Z"
+        },
+        {
+          "type": "countersign-set",
+          "anchoredAt": "2026-12-16T19:55:13Z"
+        }
+      ],
+      "conflicts": [],
+      "lossDeclarations": [],
+      "lossDeclaredLater": [],
+      "citations": [
+        {
+          "recordHash": "sha256:jdKMkricD3HrDhsGeFNBsYAai3i5WZwoneEDd5s67ug",
+          "location": "https://evidence.example.com/auctaine/records/01"
+        },
+        {
+          "recordHash": "sha256:sz_smfjghwOtNhTN9GffrDPk6gxEWlZh0VL88UmB7xM",
+          "location": "https://evidence.example.com/auctaine/records/04"
+        }
+      ]
+    }
+  ],
+  "evaluation": {
+    "profile": "auctaine-sign-in-audit",
+    "profileVersion": "0.2-draft",
+    "profileHash": "sha256:2-IA6anBgcZTbtX9V5XxayJ3QCenoywTpbyjGv_ULMM",
+    "decisionClass": "routine",
+    "pairs": [
+      {
+        "sourceUri": "https://idp.example.com/.well-known/openid-configuration",
+        "keyFingerprint": "sha256:7miS_9wZPCpDwYSUwJvYK5AZ08-6uMB8UDj-ztJIj4Y",
+        "authorization": "none",
+        "time": "anchored",
+        "observationAge": "PT4M40S",
+        "maxAgeInForce": "PT10M",
+        "observationAtDecision": "not-required"
+      }
+    ]
+  }
+}

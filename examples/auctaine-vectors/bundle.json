@@ -1,0 +1,130 @@
+{
+  "_note": "Non-normative bundle layout for this profile's vectors. Locations under https://evidence.example.com/auctaine/records/NN map to records/NN-*.cose.",
+  "witnessKeySet": "witness-keys.json",
+  "profile": "../auctaine-sign-in-audit.json",
+  "checkpoints": [
+    "anchored-checkpoint.json"
+  ],
+  "files": [
+    {
+      "path": "anchored-checkpoint.json",
+      "sha256": "sha256:uXc2iMMkFawmlbmhCqBEdlLdk7b5oYxPl2Wl-2R8M5c"
+    },
+    {
+      "path": "anchors/checkpoint-countersign.cbor",
+      "sha256": "sha256:ukNfs2C0qAWcnT24ykulZgs5PeZl8xLBW6n6Xks5bJA"
+    },
+    {
+      "path": "anchors/checkpoint-tsa-token.tsr",
+      "sha256": "sha256:2kf_IfmvUA6DYRqrDCVui-_ZPtz7qzxEStC2hEbbOgw"
+    },
+    {
+      "path": "anchors/record-04-tsa-token.tsr",
+      "sha256": "sha256:nsY63uchbUu6vqVv73FnCROWXeZvLohsz2Ou5phXZBk"
+    },
+    {
+      "path": "asof-high-consequence.json",
+      "sha256": "sha256:rGqCGCSjvDX7zJ4ZcMH0c4WjzNFdH_ITtQP9lfNygD4"
+    },
+    {
+      "path": "asof-routine.json",
+      "sha256": "sha256:tblKBx7fGaQSF4gNo73zKLIaifD0a2OcxeEuuM2si5Q"
+    },
+    {
+      "path": "checkpoint.cose",
+      "sha256": "sha256:VdCspR4CwdOK0n1cLuhL5-POMeyM66NTKeG3FGTsEQ0"
+    },
+    {
+      "path": "decision-high-consequence.json",
+      "sha256": "sha256:GNQxs2Vv1DUnL6tvnUJGvMxiVDP6KSUKT5ioCIq_fV8"
+    },
+    {
+      "path": "decision-routine.json",
+      "sha256": "sha256:PKe8xHOZkAhOPSMlB1yYVt_xIj74DHkGDx7pzDT3iYM"
+    },
+    {
+      "path": "idp-key.json",
+      "sha256": "sha256:T1d9p9bc9tM96X5qQLe9S6IetSAyz32muhYxFovRrRQ"
+    },
+    {
+      "path": "raw/discovery.json",
+      "sha256": "sha256:q1yTdCpkt02RTXnu16HcUZjTTcjR82vWt0ETDKgeANE"
+    },
+    {
+      "path": "raw/jwks.json",
+      "sha256": "sha256:tMTGC8KU5WU2ENXnKhkMCTwuI0DlGRMlvj3ozihSIsg"
+    },
+    {
+      "path": "raw/tls-leaf-1.der",
+      "sha256": "sha256:XQlTStnbCXHzzh8q78fQog-sf8WQkS1w0C04gq2ls0w"
+    },
+    {
+      "path": "raw/tls-leaf-2.der",
+      "sha256": "sha256:01ES8cctA_dXMTwwLHT5VlfQLtlU-pr9t6txnUajchI"
+    },
+    {
+      "path": "records/01-present-1445.cose",
+      "sha256": "sha256:jdKMkricD3HrDhsGeFNBsYAai3i5WZwoneEDd5s67ug"
+    },
+    {
+      "path": "records/01-present-1445.payload.json",
+      "sha256": "sha256:6Zpx9__yPwXMV1qeRs9oK06SVFe9nYJK4KfQajog38c"
+    },
+    {
+      "path": "records/02-present-1450.cose",
+      "sha256": "sha256:ap5eSxWYZWziplbQdoEEssyEErO3Cj96b5eYokJ2Qt0"
+    },
+    {
+      "path": "records/02-present-1450.payload.json",
+      "sha256": "sha256:kYgUAjIxhlWlMtxAh3ReQgsrmgV2YS374AXSwmmeFKE"
+    },
+    {
+      "path": "records/03-present-1455.cose",
+      "sha256": "sha256:-fb72JmCgdRNxV4Rf0OH7nqvN9o_clGm0T4cf54vKhw"
+    },
+    {
+      "path": "records/03-present-1455.payload.json",
+      "sha256": "sha256:0gjndz7PWiPfBKTM0S4yMffZtLcbzesy6wgXARvDeQQ"
+    },
+    {
+      "path": "records/04-present-1459.cose",
+      "sha256": "sha256:sz_smfjghwOtNhTN9GffrDPk6gxEWlZh0VL88UmB7xM"
+    },
+    {
+      "path": "records/04-present-1459.payload.json",
+      "sha256": "sha256:58X1p8xYj7sUu07bSwKBiINbf-lu5V8UCK5-0sNDBOc"
+    },
+    {
+      "path": "records/05-timestamp.cose",
+      "sha256": "sha256:1CN_9ZTknNhrc42vU0mkVPLlVUQm-YGyCWY_zdks4us"
+    },
+    {
+      "path": "records/05-timestamp.payload.json",
+      "sha256": "sha256:67bbFUcPiN7oxV8qjQ6ec6VyF1OHsf4SL7P70exWPh8"
+    },
+    {
+      "path": "trust/cosigners.json",
+      "sha256": "sha256:o_FH4OYBD3rka3DsPxyh53Nt1MvbawxCTEy-IzjBOfs"
+    },
+    {
+      "path": "trust/tsa-root.pem",
+      "sha256": "sha256:PJaDKpviVTR-lPwhr6SuuCZWKA5EUnhQt-CeWgWs1zA"
+    },
+    {
+      "path": "trust/tsa.pem",
+      "sha256": "sha256:lyFLo55mSpxHHLqMpfX95mACxYKfz2ckxNm3Z8tSOSc"
+    },
+    {
+      "path": "watch/idp.cose",
+      "sha256": "sha256:J3iedWUhijZafC8qcS7MtS4Sp6gzRdyxLrt5FSDEnTU"
+    },
+    {
+      "path": "watch/idp.payload.json",
+      "sha256": "sha256:nZRoo5TlwpMMzt8aYZBzx7Ax0OtYSTFOmgyUMNyxmCE"
+    },
+    {
+      "path": "witness-keys.json",
+      "sha256": "sha256:bTDlXGseTjHudrHFJM4hOMIU3MUgFFbPDuZZPtAZc-w"
+    }
+  ]
+}

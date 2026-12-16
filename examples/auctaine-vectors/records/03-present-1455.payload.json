@@ -1,0 +1,21 @@
+{
+  "version": "0.2",
+  "type": "observation",
+  "subject": "https://idp.example.com",
+  "recordedAt": "2026-12-16T14:55:02Z",
+  "prev": "sha256:ap5eSxWYZWziplbQdoEEssyEErO3Cj96b5eYokJ2Qt0",
+  "sourceUri": "https://idp.example.com/.well-known/openid-configuration",
+  "fetchedAt": "2026-12-16T14:55:00Z",
+  "status": "present",
+  "adapter": {
+    "name": "auctaine-oidc-keys",
+    "version": "0.0.0-test"
+  },
+  "watchDeclarationHash": "sha256:J3iedWUhijZafC8qcS7MtS4Sp6gzRdyxLrt5FSDEnTU",
+  "keyFingerprint": "sha256:7miS_9wZPCpDwYSUwJvYK5AZ08-6uMB8UDj-ztJIj4Y",
+  "documentHash": "sha256:tMTGC8KU5WU2ENXnKhkMCTwuI0DlGRMlvj3ozihSIsg",
+  "finalUri": "https://cdn.idp.example.com/oauth2/v1/keys",
+  "httpStatus": 200,
+  "tlsCertFingerprint": "sha256:01ES8cctA_dXMTwwLHT5VlfQLtlU-pr9t6txnUajchI",
+  "keyFingerprintKind": "jwk-thumbprint"
+}

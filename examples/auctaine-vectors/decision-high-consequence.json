@@ -1,0 +1,16 @@
+{
+  "_note": "Non-normative. A relying party's decision citing the record it relied on. TEST data.",
+  "decisionId": "D-high-consequence",
+  "decidedAt": "2026-12-16T15:00:00Z",
+  "subject": "https://idp.example.com",
+  "decisionClass": "high-consequence",
+  "keyFingerprint": "sha256:7miS_9wZPCpDwYSUwJvYK5AZ08-6uMB8UDj-ztJIj4Y",
+  "evidence": {
+    "citation": {
+      "recordHash": "sha256:sz_smfjghwOtNhTN9GffrDPk6gxEWlZh0VL88UmB7xM",
+      "location": "https://evidence.example.com/auctaine/records/04"
+    },
+    "profile": "auctaine-sign-in-audit",
+    "profileHash": "sha256:2-IA6anBgcZTbtX9V5XxayJ3QCenoywTpbyjGv_ULMM"
+  }
+}

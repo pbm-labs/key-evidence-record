@@ -1,0 +1,4 @@
+{
+  "issuer": "https://idp.example.com",
+  "jwks_uri": "https://idp.example.com/oauth2/v1/keys"
+}
