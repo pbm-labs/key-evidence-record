@@ -2,11 +2,11 @@
   "version": "0.2",
   "type": "timestamp",
   "subject": "https://idp.example.com",
-  "recordedAt": "2026-12-16T20:02:38Z",
-  "prev": "sha256:m96JEiQhJbo9Tf5c77LthbOvqz9qDb4Qwv-Xcjr_LhQ",
+  "recordedAt": "2026-12-16T20:05:56Z",
+  "prev": "sha256:A8-eEiMhiLbHpJae6-NCHiaZope8lDXEWewCywZidDI",
   "timestampType": "timestamp-authority",
   "issuer": "Auctaine Vectors TSA - TEST ONLY",
-  "timestampedAt": "2026-12-16T20:02:38Z",
-  "timestampedHash": "sha256:m96JEiQhJbo9Tf5c77LthbOvqz9qDb4Qwv-Xcjr_LhQ",
-  "receiptHash": "sha256:Rs-iMSdU_u4_CpcJ08dWHFdMz1aGBkl-rphl-F4K-O4"
+  "timestampedAt": "2026-12-16T20:05:56Z",
+  "timestampedHash": "sha256:A8-eEiMhiLbHpJae6-NCHiaZope8lDXEWewCywZidDI",
+  "receiptHash": "sha256:Z2bcJZn-ejd-BA3IWTIJCwY8oSvG6Qp8VYtLtkgqnbY"
 }

@@ -3,19 +3,19 @@
   "type": "observation",
   "subject": "https://idp.example.com",
   "recordedAt": "2026-12-16T14:59:22Z",
-  "prev": "sha256:x5dBH9rnFT7L6UTJrYOEioMuiIZekJvwsGFPBDImNZk",
-  "sourceUri": "https://cdn.idp.example.com/oauth2/v1/keys",
+  "prev": "sha256:AyxDMMrNpirS-psIDMZmrZbGu0W6mf-FZqhybg8Jxyk",
+  "sourceUri": "https://idp.example.com/oauth2/v1/keys",
   "fetchedAt": "2026-12-16T14:59:20Z",
   "status": "present",
   "adapter": {
     "name": "auctaine-oidc-keys",
     "version": "0.0.0-test"
   },
-  "watchDeclarationHash": "sha256:LC7NLKRAHg0v1Z9kZ_1S96egEzl6Mxbfjg-LdjRVf2Y",
-  "keyFingerprint": "sha256:oBWYUSJhSdonbgTfMc6GGYZJfnDQj1gQBx1xJyQlh-I",
-  "documentHash": "sha256:AxeITw43eHNb3L3mU4RnpTuLw1QcyY4nt8qiDDkutrI",
+  "watchDeclarationHash": "sha256:x4L5Cxk2aQGZkUj2j_ZXTrzRGbpbdXhRV-9AsNyaZNQ",
+  "keyFingerprint": "sha256:lpAiWyUwMhMpnTdtbvHO731GtbBO8je2cdJuUN9kA9U",
+  "documentHash": "sha256:2Cksia0Sy9b96ZwiiiroFQBz4XDZqWaoVZ2rhle07DE",
   "finalUri": "https://cdn.idp.example.com/oauth2/v1/keys",
   "httpStatus": 200,
-  "tlsCertFingerprint": "sha256:BkABgKLrH__KO5ux5G0uKyNGmDjbuA_mkHGGJ8mM01U",
+  "tlsCertFingerprint": "sha256:HBdhAOaRXLMjelqtmUAIKAv9IWVTFnDiU93n8nZHL_Y",
   "keyFingerprintKind": "jwk-thumbprint"
 }

@@ -5,21 +5,21 @@
     {
       "kty": "OKP",
       "crv": "Ed25519",
-      "x": "F1ApaI7D7AfYxe8AKq3t_RwbMRYAGyw0iMPapG2baDM",
+      "x": "RKqES7vpybKRzLVcGJaJ4-6qhTGTBxDyFnbb8c_qabo",
       "kid": "cosigner-1",
       "operator": "Example Cosigner 1 (TEST)"
     },
     {
       "kty": "OKP",
       "crv": "Ed25519",
-      "x": "jykW1prKnSn9AoS75T_fSPvPDZjGDMBX0WcFAujzOio",
+      "x": "lpSusj06bwc5uXZmHv5p641gMeYL_ztAkkxpHEw-Rgo",
       "kid": "cosigner-2",
       "operator": "Example Cosigner 2 (TEST)"
     },
     {
       "kty": "OKP",
       "crv": "Ed25519",
-      "x": "e6HeQabxNGJ4xCMqZB46DHys2_KWnL-rHZqnQB41yuQ",
+      "x": "Tb00TPpGU9NeFdxbmmms3dIymBkWAjmygbke18rRZXI",
       "kid": "cosigner-3",
       "operator": "Example Cosigner 3 (TEST)"
     }

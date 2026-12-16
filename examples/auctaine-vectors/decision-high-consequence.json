@@ -4,10 +4,10 @@
   "decidedAt": "2026-12-16T15:00:00Z",
   "subject": "https://idp.example.com",
   "decisionClass": "high-consequence",
-  "keyFingerprint": "sha256:oBWYUSJhSdonbgTfMc6GGYZJfnDQj1gQBx1xJyQlh-I",
+  "keyFingerprint": "sha256:lpAiWyUwMhMpnTdtbvHO731GtbBO8je2cdJuUN9kA9U",
   "evidence": {
     "citation": {
-      "recordHash": "sha256:m96JEiQhJbo9Tf5c77LthbOvqz9qDb4Qwv-Xcjr_LhQ",
+      "recordHash": "sha256:A8-eEiMhiLbHpJae6-NCHiaZope8lDXEWewCywZidDI",
       "location": "https://evidence.example.com/auctaine/records/04"
     },
     "profile": "auctaine-sign-in-audit",

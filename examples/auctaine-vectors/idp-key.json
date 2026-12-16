@@ -1,11 +1,11 @@
 {
   "_note": "TEST KEY ONLY. The public key the example provider was publishing. Not an Entra, Okta, or Google key.",
-  "keyFingerprint": "sha256:oBWYUSJhSdonbgTfMc6GGYZJfnDQj1gQBx1xJyQlh-I",
+  "keyFingerprint": "sha256:lpAiWyUwMhMpnTdtbvHO731GtbBO8je2cdJuUN9kA9U",
   "jwk": {
     "crv": "P-256",
     "kty": "EC",
-    "x": "9-FqzL2aPvEKlml3d46RSJjQ66lJbQdBGMo3f74Kbf4",
-    "y": "wAjqyE2Zbgl8xQMZh09aWvRqKNDorrHthLol2RGH3dY",
+    "x": "L0Ctiml7sCRyq37dlCewzeRa_KNbr0Ym_QE-BCj2nHU",
+    "y": "GzdGh-aErM1dsuoZ7NEB0ved7IQ_ZY_7MPR86OWY8D0",
     "kid": "idp-1",
     "use": "sig",
     "alg": "ES256"

@@ -6,8 +6,8 @@
       "kid": "idp-1",
       "use": "sig",
       "alg": "ES256",
-      "x": "9-FqzL2aPvEKlml3d46RSJjQ66lJbQdBGMo3f74Kbf4",
-      "y": "wAjqyE2Zbgl8xQMZh09aWvRqKNDorrHthLol2RGH3dY"
+      "x": "L0Ctiml7sCRyq37dlCewzeRa_KNbr0Ym_QE-BCj2nHU",
+      "y": "GzdGh-aErM1dsuoZ7NEB0ved7IQ_ZY_7MPR86OWY8D0"
     }
   ]
 }

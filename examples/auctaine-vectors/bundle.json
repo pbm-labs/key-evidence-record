@@ -8,43 +8,43 @@
   "files": [
     {
       "path": "anchored-checkpoint.json",
-      "sha256": "sha256:hgs_iVxIsMqEePgLXyCoxFHKORylbnlJ71MEiBti0Us"
+      "sha256": "sha256:UK8S6s4HeOUajAo-VxGQ7J_0smkpp717VNqO6cCT8aY"
     },
     {
       "path": "anchors/checkpoint-countersign.cbor",
-      "sha256": "sha256:Yhg_k_3mnhx3EnYRFBUOc3lZcsb1jKVHcBsz_rSZAdI"
+      "sha256": "sha256:apCPTBJ_3VLHGVBBCyWdU6hSj1oBd5Bo9c_98pNIs4g"
     },
     {
       "path": "anchors/checkpoint-tsa-token.tsr",
-      "sha256": "sha256:wzBXQ-mNIEVVHjCLP7Wuo2N3LQEg91m4sS8fMKv-5qU"
+      "sha256": "sha256:zhGOn3DPDwQOCfz9UGoyFrRP6cBWdxblOeGuHBtm8u0"
     },
     {
       "path": "anchors/record-04-tsa-token.tsr",
-      "sha256": "sha256:Rs-iMSdU_u4_CpcJ08dWHFdMz1aGBkl-rphl-F4K-O4"
+      "sha256": "sha256:Z2bcJZn-ejd-BA3IWTIJCwY8oSvG6Qp8VYtLtkgqnbY"
     },
     {
       "path": "asof-high-consequence.json",
-      "sha256": "sha256:cflDAJ5f0vEFCdp0vtFBg4YjXejyZ7SF0L96zYJj5QI"
+      "sha256": "sha256:Q0B1FJmSZ-zxsXgb8yjDwguvaH9og8iCjQOq3KbyFnY"
     },
     {
       "path": "asof-routine.json",
-      "sha256": "sha256:oZzhDzg9TGxLeYzkkR1bOl4nUvvKQ6RXlGHID8R_LHs"
+      "sha256": "sha256:Iu0exZKaaQorOuhL1LUHmwOZpyIk-Wil3aJDFiQTpE0"
     },
     {
       "path": "checkpoint.cose",
-      "sha256": "sha256:Qno32Z_O-IOg8BM_2Syv8gdcstW4QrguWlJEqxB6q58"
+      "sha256": "sha256:Ji26vmdmJknzayB7gMbI0jXAuQxNDe49vCrDj8bwxg8"
     },
     {
       "path": "decision-high-consequence.json",
-      "sha256": "sha256:xipGUxfDffY6YyTHgPw8ELDYnQmK0WcLyU3F10aVYyI"
+      "sha256": "sha256:0vLs425e-V3B8XziQpYDk5PiJxix9HjtGAYpt5xMRmk"
     },
     {
       "path": "decision-routine.json",
-      "sha256": "sha256:DFRsQ_anpoX3rmcZYaTsejjaUXW7t1e1XA-E-bQYhQQ"
+      "sha256": "sha256:OL6_TRUmW0zZ6atCQSuUgUWKVcjX82CrJPf5vahH7xY"
     },
     {
       "path": "idp-key.json",
-      "sha256": "sha256:sSvbYO1h7TlwDJwmqBlC4NWNQj6XphI4wPngr8Dux3Q"
+      "sha256": "sha256:m-8bvaR2vb8kHLBhDQ6_4KMwkpqo5RaiwgrL4MvEXeM"
     },
     {
       "path": "raw/discovery.json",
@@ -52,79 +52,79 @@
     },
     {
       "path": "raw/jwks.json",
-      "sha256": "sha256:AxeITw43eHNb3L3mU4RnpTuLw1QcyY4nt8qiDDkutrI"
+      "sha256": "sha256:2Cksia0Sy9b96ZwiiiroFQBz4XDZqWaoVZ2rhle07DE"
     },
     {
       "path": "raw/tls-leaf-1.der",
-      "sha256": "sha256:b5e5uMYbvHPHsWVP2AJo3XFFGHNlTibMnqTe92XuWdM"
+      "sha256": "sha256:Uetk2WC-ord8UUo-n-EayE_JSOYtw5FZQ17eYf5DfAg"
     },
     {
       "path": "raw/tls-leaf-2.der",
-      "sha256": "sha256:BkABgKLrH__KO5ux5G0uKyNGmDjbuA_mkHGGJ8mM01U"
+      "sha256": "sha256:HBdhAOaRXLMjelqtmUAIKAv9IWVTFnDiU93n8nZHL_Y"
     },
     {
       "path": "records/01-present-1445.cose",
-      "sha256": "sha256:g73ak5cU7VKmqQaMUWCBrS9BjkZ-lQkJpKHYlZ9kUBM"
+      "sha256": "sha256:0ZeXkOvYJDSFE3XFzn0LwSNPdUdmuC5Uc5Eyp1xGBFY"
     },
     {
       "path": "records/01-present-1445.payload.json",
-      "sha256": "sha256:EH4Cn-JpzRkHbuyY_RfwBiG0JKlDeKw_nsHiSrUw2J4"
+      "sha256": "sha256:8gZPJvCoHaz096yUSqBUv48jYBQv2QqACKs8TT49YW4"
     },
     {
       "path": "records/02-present-1450.cose",
-      "sha256": "sha256:o0DLdzPJCRtf59l2R59HRyCangH-zeNf7ppRc6uv-C4"
+      "sha256": "sha256:jwpapxYqjSyRKBYWMxkHp1EvS8sgPrxN5Mi6t4aK-OU"
     },
     {
       "path": "records/02-present-1450.payload.json",
-      "sha256": "sha256:ASbB5bETDFpRZNdPcpDjUHXupap7V2Lt4_Uh4fnqolM"
+      "sha256": "sha256:dq0PgTA52Tw8Vud1tK5ZYAc4e60RjiAyD6jOo_MuxmQ"
     },
     {
       "path": "records/03-present-1455.cose",
-      "sha256": "sha256:x5dBH9rnFT7L6UTJrYOEioMuiIZekJvwsGFPBDImNZk"
+      "sha256": "sha256:AyxDMMrNpirS-psIDMZmrZbGu0W6mf-FZqhybg8Jxyk"
     },
     {
       "path": "records/03-present-1455.payload.json",
-      "sha256": "sha256:l2N2PIxiJJ_YpYN96ZN5hmwMQqMfu1Z3uMnCPztDac4"
+      "sha256": "sha256:sFQY5_R69v6q-gGgZO0CyiguhGr5MY4g5RJB3eH67wk"
     },
     {
       "path": "records/04-present-1459.cose",
-      "sha256": "sha256:m96JEiQhJbo9Tf5c77LthbOvqz9qDb4Qwv-Xcjr_LhQ"
+      "sha256": "sha256:A8-eEiMhiLbHpJae6-NCHiaZope8lDXEWewCywZidDI"
     },
     {
       "path": "records/04-present-1459.payload.json",
-      "sha256": "sha256:pBan1WQoIxsmPS499yQOqzL1ljSwYdnc37sNTGUyrfM"
+      "sha256": "sha256:JIIjligwubYkVX6yconQbtWS1iRr4-rJOnSKAXV5aV0"
     },
     {
       "path": "records/05-timestamp.cose",
-      "sha256": "sha256:R5LQpktX9nTxEwel9OF2XWJitdaWJUhpWrvAa19OsWI"
+      "sha256": "sha256:XodhHmr0fVnwRN6nYdPIzz-TbJ5zTRkmz1vxuy4eovs"
     },
     {
       "path": "records/05-timestamp.payload.json",
-      "sha256": "sha256:w1VhtZ9y5O963cNS73s3dqAhSjvfw485FcLVQ2fKQbE"
+      "sha256": "sha256:j8tbFdYdWIjc_AfIb12twzfCE8cM4WCUl-SBGYzI8QM"
     },
     {
       "path": "trust/cosigners.json",
-      "sha256": "sha256:GdsXHyaspmbQil2LAZXNswDhwHMLazLsFJCgF6XxGQo"
+      "sha256": "sha256:-iFR2U45_PZlsY2c0DwcVeYMcCUYr89fHkn1KGa4RPw"
     },
     {
       "path": "trust/tsa-root.pem",
-      "sha256": "sha256:CNs0DRh6W9k1ayZmKLbvYnmnkyqTU18VXU3Oc0DygdY"
+      "sha256": "sha256:I3fh2exdtEbSTJMW3qWZeXMCl7Ql3dgIx8FpC8Al-Go"
     },
     {
       "path": "trust/tsa.pem",
-      "sha256": "sha256:Vef2dkY68Of_xpyfl19C044CaCYXpLfgp4WubMe1WKM"
+      "sha256": "sha256:Zp1TllRdkLNxkFU7BBLUoMX38eeB9YivPGz89Crqn-Y"
     },
     {
       "path": "watch/idp.cose",
-      "sha256": "sha256:LC7NLKRAHg0v1Z9kZ_1S96egEzl6Mxbfjg-LdjRVf2Y"
+      "sha256": "sha256:x4L5Cxk2aQGZkUj2j_ZXTrzRGbpbdXhRV-9AsNyaZNQ"
     },
     {
       "path": "watch/idp.payload.json",
-      "sha256": "sha256:qGhZFLSZu8FhrrM0X-dPvgHuim5mShBaFpUK1b1ea-I"
+      "sha256": "sha256:tHQ67mpG7NGdt2HchvpyGv-zvKnEwRs81HgNuqGyH_Q"
     },
     {
       "path": "witness-keys.json",
-      "sha256": "sha256:mzyoMa9gRE2GlH2DF0m6uUHXe82LDdifJRGR_aEgc6g"
+      "sha256": "sha256:gNJto94NNRDQRi10CSLSds6ada-Gbs_8eVdbE077GRk"
     }
   ]
 }
