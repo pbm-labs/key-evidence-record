@@ -3,8 +3,8 @@
   "asOf": "2026-12-16T15:00:00Z",
   "pairs": [
     {
-      "sourceUri": "https://idp.example.com/.well-known/openid-configuration",
-      "keyFingerprint": "sha256:7miS_9wZPCpDwYSUwJvYK5AZ08-6uMB8UDj-ztJIj4Y",
+      "sourceUri": "https://cdn.idp.example.com/oauth2/v1/keys",
+      "keyFingerprint": "sha256:oBWYUSJhSdonbgTfMc6GGYZJfnDQj1gQBx1xJyQlh-I",
       "observedSince": "2026-12-16T14:45:00Z",
       "lastConfirmedBefore": "2026-12-16T14:59:20Z",
       "firstAbsentAfter": null,
@@ -16,11 +16,11 @@
       "anchors": [
         {
           "type": "tsa-token",
-          "anchoredAt": "2026-12-16T19:54:13Z"
+          "anchoredAt": "2026-12-16T20:02:38Z"
         },
         {
           "type": "countersign-set",
-          "anchoredAt": "2026-12-16T19:55:13Z"
+          "anchoredAt": "2026-12-16T20:03:38Z"
         }
       ],
       "conflicts": [],
@@ -28,11 +28,11 @@
       "lossDeclaredLater": [],
       "citations": [
         {
-          "recordHash": "sha256:jdKMkricD3HrDhsGeFNBsYAai3i5WZwoneEDd5s67ug",
+          "recordHash": "sha256:g73ak5cU7VKmqQaMUWCBrS9BjkZ-lQkJpKHYlZ9kUBM",
           "location": "https://evidence.example.com/auctaine/records/01"
         },
         {
-          "recordHash": "sha256:sz_smfjghwOtNhTN9GffrDPk6gxEWlZh0VL88UmB7xM",
+          "recordHash": "sha256:m96JEiQhJbo9Tf5c77LthbOvqz9qDb4Qwv-Xcjr_LhQ",
           "location": "https://evidence.example.com/auctaine/records/04"
         }
       ]
@@ -45,8 +45,8 @@
     "decisionClass": "high-consequence",
     "pairs": [
       {
-        "sourceUri": "https://idp.example.com/.well-known/openid-configuration",
-        "keyFingerprint": "sha256:7miS_9wZPCpDwYSUwJvYK5AZ08-6uMB8UDj-ztJIj4Y",
+        "sourceUri": "https://cdn.idp.example.com/oauth2/v1/keys",
+        "keyFingerprint": "sha256:oBWYUSJhSdonbgTfMc6GGYZJfnDQj1gQBx1xJyQlh-I",
         "authorization": "none",
         "time": "anchored",
         "observationAge": "PT40S",
@@ -54,7 +54,7 @@
         "decisionWindowInForce": "PT1M",
         "observationAtDecision": "met",
         "observationAtDecisionRecord": {
-          "recordHash": "sha256:sz_smfjghwOtNhTN9GffrDPk6gxEWlZh0VL88UmB7xM",
+          "recordHash": "sha256:m96JEiQhJbo9Tf5c77LthbOvqz9qDb4Qwv-Xcjr_LhQ",
           "location": "https://evidence.example.com/auctaine/records/04"
         }
       }

@@ -6,14 +6,14 @@
     {
       "kty": "OKP",
       "crv": "Ed25519",
-      "x": "kqrLRMyjDpH-PlE0v17qy6CU50JIru6Yg0Nw_tpWjac",
+      "x": "iZDF_lrzDbBIvyGDx_rWPObgDmvMr2K57WUTAcLVoWI",
       "kid": "w-rec-auctaine",
       "use": "record-signing"
     },
     {
       "kty": "OKP",
       "crv": "Ed25519",
-      "x": "hORrPizQMG9l3spLCwtXLJ4lFaA3UlUWpXmaKklZSgg",
+      "x": "e0XL3ftOf7qvdeYWcI4NmPhj0cb6VMJe9r_METhNu7E",
       "kid": "w-log-auctaine",
       "use": "log-signing"
     }

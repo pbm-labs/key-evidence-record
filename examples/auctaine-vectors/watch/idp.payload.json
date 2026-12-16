@@ -1,6 +1,6 @@
 {
   "version": "0.2",
-  "sourceUri": "https://idp.example.com/.well-known/openid-configuration",
+  "sourceUri": "https://cdn.idp.example.com/oauth2/v1/keys",
   "subject": "https://idp.example.com",
   "declaredInterval": "PT5M",
   "startedAt": "2026-12-16T14:45:00Z"

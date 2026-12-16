@@ -4,18 +4,18 @@
   "subject": "https://idp.example.com",
   "recordedAt": "2026-12-16T14:45:02Z",
   "prev": null,
-  "sourceUri": "https://idp.example.com/.well-known/openid-configuration",
+  "sourceUri": "https://cdn.idp.example.com/oauth2/v1/keys",
   "fetchedAt": "2026-12-16T14:45:00Z",
   "status": "present",
   "adapter": {
     "name": "auctaine-oidc-keys",
     "version": "0.0.0-test"
   },
-  "watchDeclarationHash": "sha256:J3iedWUhijZafC8qcS7MtS4Sp6gzRdyxLrt5FSDEnTU",
-  "keyFingerprint": "sha256:7miS_9wZPCpDwYSUwJvYK5AZ08-6uMB8UDj-ztJIj4Y",
-  "documentHash": "sha256:tMTGC8KU5WU2ENXnKhkMCTwuI0DlGRMlvj3ozihSIsg",
+  "watchDeclarationHash": "sha256:LC7NLKRAHg0v1Z9kZ_1S96egEzl6Mxbfjg-LdjRVf2Y",
+  "keyFingerprint": "sha256:oBWYUSJhSdonbgTfMc6GGYZJfnDQj1gQBx1xJyQlh-I",
+  "documentHash": "sha256:AxeITw43eHNb3L3mU4RnpTuLw1QcyY4nt8qiDDkutrI",
   "finalUri": "https://cdn.idp.example.com/oauth2/v1/keys",
   "httpStatus": 200,
-  "tlsCertFingerprint": "sha256:XQlTStnbCXHzzh8q78fQog-sf8WQkS1w0C04gq2ls0w",
+  "tlsCertFingerprint": "sha256:b5e5uMYbvHPHsWVP2AJo3XFFGHNlTibMnqTe92XuWdM",
   "keyFingerprintKind": "jwk-thumbprint"
 }

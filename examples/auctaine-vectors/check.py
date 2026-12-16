@@ -121,6 +121,8 @@ def main():
 
     jwks = (HERE / "raw" / "jwks.json").read_bytes()
     document_hash = sha256_hash(jwks)
+    discovery = (HERE / "raw" / "discovery.json").read_bytes()
+    ok(sha256_hash(discovery) != document_hash, "discovery is not the hashed body")
     jwk = json.loads(jwks)["keys"][0]
     thumb = sha256_hash(jcs({"crv": jwk["crv"], "kty": jwk["kty"], "x": jwk["x"], "y": jwk["y"]}).encode())
     tls = {
@@ -143,8 +145,8 @@ def main():
             ok(payload["adapter"]["name"] == "auctaine-oidc-keys", "adapter name")
             ok(payload["status"] == "present", "present")
             ok(payload["subject"] == "https://idp.example.com", "https origin")
-            ok(payload["sourceUri"].startswith("https://"), "source")
-            ok(payload["finalUri"] == "https://cdn.idp.example.com/oauth2/v1/keys", "finalUri")
+            ok(payload["sourceUri"] == "https://cdn.idp.example.com/oauth2/v1/keys", "source is the key set")
+            ok(payload["finalUri"] == payload["sourceUri"], "finalUri")
             ok(payload["httpStatus"] == 200, "httpStatus")
             ok(payload["watchDeclarationHash"] == watch_hash, "watch hash")
             ok(payload["documentHash"] == document_hash, "documentHash")

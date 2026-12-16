@@ -4,21 +4,15 @@
 
 These files are a separate example for [`../auctaine-sign-in-audit.json`](../auctaine-sign-in-audit.json). The v0.2 vectors stay the spec suite. Nothing here relabels them.
 
-The profile's hash is unchanged: `sha256:2-IA6anBgcZTbtX9V5XxayJ3QCenoywTpbyjGv_ULMM`.
+These vectors cite the profile confirmed in commit `78647f8`, `sha256:2-IA6anBgcZTbtX9V5XxayJ3QCenoywTpbyjGv_ULMM`. The earlier draft hashed to `sha256:3iVW88kjnjiEdJVRF6eBHq0OHDMtc51iW8bMB4VIu-0`. This set does not use that draft.
 
 ## What the witness saw
 
 One witness (`https://witness.example.org`, with its own test keys) watches one identity provider (`https://idp.example.com`). The provider is an example. It is not Entra ID, Okta, or Google.
 
-The adapter `auctaine-oidc-keys` reads the discovery document and then the `jwks_uri` it names:
+The adapter `auctaine-oidc-keys` finds the key set from the discovery document, then records the key set itself. `raw/discovery.json` is that first document. Its `jwks_uri` is `https://idp.example.com/oauth2/v1/keys`, and the redirect ends at `https://cdn.idp.example.com/oauth2/v1/keys`. Every observation's `sourceUri` and `finalUri` are that last address. `documentHash` is the SHA-256 of `raw/jwks.json`, the body served there. Fetching the discovery address returns a different document, so the record does not point at it. `keyFingerprint` is the JWK thumbprint of the one P-256 key in the key set. The adapter version on these records is `0.0.0-test`. A real record carries the release that produced it. The profile does not pin that version.
 
-- discovery: `https://idp.example.com/.well-known/openid-configuration` (`raw/discovery.json`)
-- `jwks_uri`: `https://idp.example.com/oauth2/v1/keys`
-- `finalUri`, after the redirect: `https://cdn.idp.example.com/oauth2/v1/keys`
-
-`documentHash` is the SHA-256 of `raw/jwks.json`, the key set that was fetched. `keyFingerprint` is the JWK thumbprint of the one P-256 key in that file. The adapter version on these records is `0.0.0-test`. A real record carries the release that produced it. The profile does not pin that version.
-
-The watch is declared at `PT5M` with no explicit tolerance, so the default tenth applies: `PT30S`. Four present observations, five minutes apart, then one forty seconds before the high-consequence decision. The first observation's TLS leaf differs from the other three. A CDN may present a different leaf. The field records the leaf that was presented.
+The watch is declared at `PT5M` with no explicit tolerance, so the default tenth applies: `PT30S`. Observations at 14:45, 14:50 and 14:55 sit on that schedule. The observation at 14:59:20 does not. The check after 14:55 was due at 15:00. The 14:59:20 reading was placed 40 seconds before the high-consequence decision so that decision has an observation inside its one-minute window. A watch at `PT5M` does not, by itself, satisfy that window. The first observation's TLS leaf differs from the other three. A CDN may present a different leaf. The field records the leaf that was presented.
 
 There is no rotation fact. Authorization on both answers is `none`.
 
