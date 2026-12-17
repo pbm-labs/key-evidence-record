@@ -1,7 +1,7 @@
 {
   "profileVersion": "0.2-draft",
   "name": "auctaine-sign-in-audit",
-  "description": "Auctaine's defaults for checking which key an identity provider was publishing when a sign-in or a signature was accepted. Not published Auctaine policy. A firm may set stricter values in its own settings, never looser. The adapter reads the provider's discovery document and then the jwks_uri it names. finalUri is the key set's address after redirects. tlsCertFingerprint is the leaf presented on that connection; a provider behind a CDN may show a different leaf from one observation to the next.",
+  "description": "Auctaine's defaults for checking which key an identity provider was publishing when a sign-in or a signature was accepted. Not published Auctaine policy. A firm may set stricter values in its own settings, never looser. The adapter reads the provider's discovery document and then the jwks_uri it names. finalUri is the key set's address after redirects. tlsCertFingerprint is the leaf presented on that connection; a provider behind a CDN may show a different leaf from one observation to the next. The high-consequence class needs a reading a minute or less before the decision, whatever watch interval a witness declares. That class states the minute in its decision window and its maximum age. The declared interval is only the widest a witness may use, and it does not by itself meet that class. An accepted anchor may be obtained after the decision. A firm that needs the evidence anchored before the decision uses an earlier checkpoint.",
   "kerVersion": "0.2",
   "subjectForms": [
     "https-origin"

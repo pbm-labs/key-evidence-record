@@ -19,7 +19,7 @@ from cryptography.hazmat.primitives.asymmetric import ed25519
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-PROFILE_HASH = "sha256:2-IA6anBgcZTbtX9V5XxayJ3QCenoywTpbyjGv_ULMM"
+PROFILE_HASH = "sha256:rNelvzmc--os8GG9wOnD29QJ5g5s_n3TSQ-z68fpMTE"
 CHECKS = 0
 
 

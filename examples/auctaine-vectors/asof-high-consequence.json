@@ -41,7 +41,7 @@
   "evaluation": {
     "profile": "auctaine-sign-in-audit",
     "profileVersion": "0.2-draft",
-    "profileHash": "sha256:2-IA6anBgcZTbtX9V5XxayJ3QCenoywTpbyjGv_ULMM",
+    "profileHash": "sha256:rNelvzmc--os8GG9wOnD29QJ5g5s_n3TSQ-z68fpMTE",
     "decisionClass": "high-consequence",
     "pairs": [
       {

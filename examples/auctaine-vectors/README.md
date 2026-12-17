@@ -4,7 +4,7 @@
 
 These files are a separate example for [`../auctaine-sign-in-audit.json`](../auctaine-sign-in-audit.json). The v0.2 vectors stay the spec suite. Nothing here relabels them.
 
-These vectors cite the profile confirmed in commit `78647f8`, `sha256:2-IA6anBgcZTbtX9V5XxayJ3QCenoywTpbyjGv_ULMM`. The earlier draft hashed to `sha256:3iVW88kjnjiEdJVRF6eBHq0OHDMtc51iW8bMB4VIu-0`. This set does not use that draft.
+These vectors cite `sha256:rNelvzmc--os8GG9wOnD29QJ5g5s_n3TSQ-z68fpMTE`. That is the profile from commit `78647f8`, `sha256:2-IA6anBgcZTbtX9V5XxayJ3QCenoywTpbyjGv_ULMM`, plus two sentences in the description: the high-consequence class needs a reading a minute or less before the decision, and an anchor may be obtained after the decision. The earlier draft hashed to `sha256:3iVW88kjnjiEdJVRF6eBHq0OHDMtc51iW8bMB4VIu-0`. This set does not use that draft. The signed records are the same bytes as the set checked against `2-IA6...`.
 
 ## What the witness saw
 

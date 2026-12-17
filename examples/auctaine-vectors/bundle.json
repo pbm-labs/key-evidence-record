@@ -24,11 +24,11 @@
     },
     {
       "path": "asof-high-consequence.json",
-      "sha256": "sha256:Q0B1FJmSZ-zxsXgb8yjDwguvaH9og8iCjQOq3KbyFnY"
+      "sha256": "sha256:tpUFB7brHOaWidYxNXi6E_lmashhMqjJRACvpoFSHHU"
     },
     {
       "path": "asof-routine.json",
-      "sha256": "sha256:Iu0exZKaaQorOuhL1LUHmwOZpyIk-Wil3aJDFiQTpE0"
+      "sha256": "sha256:ilEd0A0g7X5o59obuo7TPzjQj6SqLHloAOX8cvjkdlA"
     },
     {
       "path": "checkpoint.cose",
@@ -36,11 +36,11 @@
     },
     {
       "path": "decision-high-consequence.json",
-      "sha256": "sha256:0vLs425e-V3B8XziQpYDk5PiJxix9HjtGAYpt5xMRmk"
+      "sha256": "sha256:AhFGDLeWntkaixv0KVR5Mjj14pD7RDmNG8EZeTkTBI0"
     },
     {
       "path": "decision-routine.json",
-      "sha256": "sha256:OL6_TRUmW0zZ6atCQSuUgUWKVcjX82CrJPf5vahH7xY"
+      "sha256": "sha256:YdYpL_qQam1xSQYbqzyLF8DgfXpZlSRKooeI2572ubM"
     },
     {
       "path": "idp-key.json",
