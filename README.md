@@ -14,16 +14,19 @@ Draft v0.2, for review. Fields can change after review. v0 and v0.1 stay availab
 - [`schema/ker-v0.2.schema.json`](schema/ker-v0.2.schema.json): JSON Schema for the payload, the `asOf` answer and the evaluation block.
 - [`schema/profile-v0.2.schema.json`](schema/profile-v0.2.schema.json) and [`examples/profile-example.json`](examples/profile-example.json): adopter profile format and a neutral example. The vectors and the `asOf` example use that file. [`examples/auctaine-sign-in-audit.json`](examples/auctaine-sign-in-audit.json), [`examples/agentbadge-scan-verdict.json`](examples/agentbadge-scan-verdict.json) and [`examples/identigate-action-approval.json`](examples/identigate-action-approval.json) are separate drafts for review. The Auctaine draft uses the defaults its reviewer stated. The IdentiGate draft follows the staging approval request.
 - [`examples/test-vectors/`](examples/test-vectors/): signed records, a hash chain, two anchored checkpoints, raw responses, an expected `asOf` answer, a decision record citing a record, a bundle manifest, and cases that must fail. [`check-class-names.py`](examples/test-vectors/check-class-names.py) is the reference check for the one profile rule the schema cannot express. Every check runs offline on those bytes, with OpenSSL or a CBOR reader; see its [README](examples/test-vectors/README.md). Test keys only. [`examples/auctaine-vectors/`](examples/auctaine-vectors/) is a separate set for the Auctaine draft. The spec suite is unchanged.
+- [`verifier/verify.py`](verifier/verify.py): one offline check for either bundle. It recomputes the `asOf` answer from the records and compares it with the stored answer. [`docs/check-a-citation.md`](docs/check-a-citation.md) says how to run it and what a pass does not say.
+- [`witness/observe.py`](witness/observe.py): a local Level 1 witness. It fetches a public key directory, signs observations with test keys, and writes a bundle the verifier accepts. The private keys stay uncommitted.
+- [`demo/`](demo/): a local page for the two Auctaine decisions. `python3 demo/serve.py`, then open http://127.0.0.1:8765.
 - [`LICENSE`](LICENSE): Creative Commons Attribution 4.0 International.
 
 ## How to review
 
 Comments are welcome as issues or as inline comments on `spec.md`. Two places where outside input would help most:
 
-1. How to package an anchor proof so that a verifier can confirm a checkpoint offline (open point 3).
+1. How to package an `evm-receipt-proof` so that a verifier can confirm a checkpoint offline (open point 3). The `countersign-set` encoding is in the spec.
 2. How the fact types map to the formats you already store or cite (open points 2 and 6).
 
-The quickest way to judge either is the test vectors: take a citation from `decision-record.json` and check the record it names offline against `bundle.json`, without calling any service.
+The quickest way to judge either is the test vectors: take a citation from `decision-record.json` and check the record it names offline against `bundle.json`, without calling any service. `python3 verifier/verify.py` runs that check.
 
 ## Editor
 

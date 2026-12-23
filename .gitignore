@@ -2,3 +2,7 @@
 leads.md
 
 .DS_Store
+
+# Local witness keys and the bundle they produce
+witness/private/
+examples/witness-local/

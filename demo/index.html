@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check a citation</title>
+  <style>
+    :root {
+      --ink: #1c1915;
+      --muted: #5c564c;
+      --line: #ddd6c8;
+      --paper: #f7f4ee;
+      --card: #fffdf8;
+      --ok: #1d5c3a;
+      --bad: #8a2b2b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 16px/1.5 "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    main { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { font-size: 2rem; font-weight: 600; margin: 0 0 8px; }
+    h2 { font-size: 1.15rem; margin: 0 0 8px; }
+    p { margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+    .banner {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 12px 14px;
+      margin: 20px 0;
+    }
+    .grid { display: grid; gap: 16px; }
+    @media (min-width: 760px) { .grid { grid-template-columns: 1fr 1fr; } }
+    article {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 16px;
+    }
+    dl { margin: 0; }
+    dt { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
+    dd { margin: 0; overflow-wrap: anywhere; }
+    button {
+      font: inherit;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+      padding: 8px 12px;
+      margin: 0 8px 8px 0;
+      cursor: pointer;
+    }
+    button.secondary { background: transparent; color: var(--ink); }
+    pre {
+      white-space: pre-wrap;
+      background: #efeae1;
+      padding: 12px;
+      overflow-wrap: anywhere;
+      font: 13px/1.45 ui-monospace, Menlo, monospace;
+    }
+    .ok { color: var(--ok); }
+    .bad { color: var(--bad); }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="muted">Key Evidence Record · local demo · test keys only</p>
+    <h1>Check a citation</h1>
+    <p>A decision can name a record by its hash. Anyone with the bundle can check that record later, without calling the witness. This page uses the Auctaine sign-in audit vectors: one example identity provider, one key, two decisions.</p>
+    <p class="muted">The record proves an independent witness saw that key at that source. It does not prove the key's holder authorized it. Authorization on both answers is none.</p>
+
+    <div class="banner" id="status">Verification has not been run yet.</div>
+    <p>
+      <button id="verify" type="button">Run the verifier</button>
+      <button id="tamper" class="secondary" type="button">Change one byte and check again</button>
+    </p>
+    <pre id="log" hidden></pre>
+
+    <div class="grid" id="cases"></div>
+
+    <h2 style="margin-top: 28px;">The record both decisions cite</h2>
+    <article id="record"></article>
+  </main>
+  <script>
+    const statusEl = document.getElementById("status");
+    const logEl = document.getElementById("log");
+
+    function row(label, value) {
+      return "<dt>" + label + "</dt><dd>" + value + "</dd>";
+    }
+
+    function card(title, answer, decision) {
+      const pair = answer.pairs[0];
+      const grade = answer.evaluation.pairs[0];
+      return "<article><h2>" + title + "</h2><dl>"
+        + row("Decision", decision.decisionId + " at " + decision.decidedAt)
+        + row("Cited record", decision.evidence.citation.recordHash)
+        + row("Key last confirmed", pair.lastConfirmedBefore)
+        + row("Observation age", grade.observationAge + " · limit " + grade.maxAgeInForce)
+        + row("Observation at decision", grade.observationAtDecision)
+        + row("Time", grade.time)
+        + row("Authorization", grade.authorization)
+        + "</dl></article>";
+    }
+
+    function show(result, title) {
+      statusEl.innerHTML = result.ok
+        ? "<strong class='ok'>" + title + " passed.</strong> The bundle checks out offline."
+        : "<strong class='bad'>" + title + " failed.</strong> The changed bytes no longer match the record.";
+      logEl.hidden = false;
+      logEl.textContent = result.output;
+    }
+
+    async function loadCase() {
+      const data = await fetch("/api/case").then((response) => response.json());
+      document.getElementById("cases").innerHTML =
+        card("High-consequence, 15:00", data.high, data.decisionHigh)
+        + card("Routine, 15:04", data.routine, data.decisionRoutine);
+      const record = data.record;
+      document.getElementById("record").innerHTML = "<dl>"
+        + row("Subject", record.subject)
+        + row("Source", record.sourceUri)
+        + row("Fetched", record.fetchedAt)
+        + row("Key", record.keyFingerprint)
+        + row("Document hash", record.documentHash)
+        + row("Where the request ended", record.finalUri)
+        + "</dl>";
+    }
+
+    document.getElementById("verify").onclick = async () => {
+      statusEl.textContent = "Checking the bundle…";
+      show(await fetch("/api/verify").then((response) => response.json()), "Verification");
+    };
+    document.getElementById("tamper").onclick = async () => {
+      statusEl.textContent = "Changing one byte on a copy…";
+      const result = await fetch("/api/tamper").then((response) => response.json());
+      show(result, "Tamper check");
+    };
+
+    loadCase();
+  </script>
+</body>
+</html>

@@ -88,7 +88,7 @@ msg.key = OKPKey(crv=Ed25519, x=x)
 print(msg.verify_signature())  # True
 ```
 
-Each countersign set in `anchors/` is a CBOR array of `COSE_Sign1`, one per cosigner, each over the ASCII bytes of the `checkpointHash`. Two of the three cosigners in `trust/cosigners.json` signed it.
+Each countersign set in `anchors/` is a CBOR array of byte strings. Each byte string is one `COSE_Sign1`, one per cosigner, over the ASCII bytes of the `checkpointHash`. Two of the three cosigners in `trust/cosigners.json` signed it.
 
 ## Level 2
 
@@ -132,6 +132,6 @@ The first prints `ok` and exits 0. The second names the repeated class and exits
 These are not defined by the spec; they are one way to do it, for testing:
 
 - the layout of `witness-keys.json`, `trust/cosigners.json`, `bundle.json` and `decision-record.json`;
-- the countersign set as a CBOR array of `COSE_Sign1` over the `checkpointHash` string (open point 3);
+- the countersign set as a CBOR array of `COSE_Sign1` byte strings over the `checkpointHash` string, the encoding now specified under Anchors in the spec;
 - the evaluation grade names: `authorization` is the first mode in the profile's `acceptedModes` that the pair's Rotations show, or `none`; `time` is `anchored` when the checkpoint has at least `minAnchors` anchors;
 - the content type `application/json` in the protected header.
