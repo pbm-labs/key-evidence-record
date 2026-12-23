@@ -1,84 +1,59 @@
 #!/usr/bin/env python3
-"""Local Level 1 witness.
+"""Local Level 1 witness, shaped for the Auctaine sign-in audit profile.
 
-Fetches one public key directory, signs an Observation for each key, and
-writes a bundle the reference verifier can check. Test keys only. The
-private keys stay in witness/private/, which is not committed. The bundle
-has a signed checkpoint and no anchor: nothing outside this machine has
-said the checkpoint existed by a given time.
+Starts a local example identity provider, reads its discovery document and
+then the jwks_uri, signs one Observation per key on each read, and writes a
+bundle the reference verifier can check. After the first reads the provider
+replaces its key, so the later records show the old key absent and the new
+key present. The checkpoint is anchored with a test TSA token and a
+countersign set.
+
+Test keys only. Private keys stay in witness/private/.
 
   python3 witness/observe.py
-  python3 witness/observe.py --source https://www.googleapis.com/oauth2/v3/certs
   python3 verifier/verify.py examples/witness-local
 """
 
 from __future__ import annotations
 
 import argparse
-import base64
-import hashlib
 import http.client
 import json
-import socket
+import shutil
 import ssl
 import sys
-from datetime import datetime, timezone
+import time
 from pathlib import Path
 from urllib.parse import urlparse
 
-import cbor2
-from cryptography.hazmat.primitives.asymmetric import ed25519
+from common import (
+    ADAPTER, OPERATOR, PRIVATE, REPO, WITNESS, b64, load_private, new_ed25519,
+    now, sign_cose, verify, write,
+)
+from anchor import (
+    copy_tsa_trust, countersign, ensure_cosigners, public_cosigners, stamp,
+)
+from idp import CERT, ISSUER, serve, rotate
+import asof
 
-REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO / "verifier"))
-import asof  # noqa: E402
-import verify  # noqa: E402
-
-DEFAULT_SOURCE = "https://www.googleapis.com/oauth2/v3/certs"
 DEFAULT_OUT = REPO / "examples" / "witness-local"
-PRIVATE = Path(__file__).resolve().parent / "private" / "keys.json"
-WITNESS = "https://witness.local"
-OPERATOR = "Local test witness (TEST)"
-ADAPTER = {"name": "local-jwks", "version": "0.0.0-test"}
-
-
-def now():
-    moment = datetime.now(timezone.utc).replace(microsecond=0)
-    return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def b64(data):
-    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
-
-
-def b64d(text):
-    pad = "=" * ((4 - len(text) % 4) % 4)
-    return base64.urlsafe_b64decode(text + pad)
+PROFILE = REPO / "examples" / "auctaine-sign-in-audit.json"
+READS_BEFORE_ROTATION = 3
+READS_AFTER_ROTATION = 2
+PAUSE_SECONDS = 1
 
 
 def load_or_create_keys():
-    if PRIVATE.exists():
-        stored = json.loads(PRIVATE.read_text())
-        keys = {}
-        for entry in stored["keys"]:
-            keys[entry["kid"]] = ed25519.Ed25519PrivateKey.from_private_bytes(b64d(entry["d"]))
+    path = PRIVATE / "keys.json"
+    if path.exists():
+        stored = json.loads(path.read_text())
+        keys = {entry["kid"]: load_private(entry) for entry in stored["keys"]}
         return stored, keys
-    PRIVATE.parent.mkdir(parents=True, exist_ok=True)
     entries = []
     keys = {}
     for kid, use in (("local-rec-1", "record-signing"), ("local-log-1", "log-signing")):
-        private = ed25519.Ed25519PrivateKey.generate()
-        raw = private.private_bytes_raw()
-        public = private.public_key().public_bytes_raw()
-        entries.append({
-            "kty": "OKP",
-            "crv": "Ed25519",
-            "kid": kid,
-            "use": use,
-            "x": b64(public),
-            "d": b64(raw),
-            "validFrom": now(),
-        })
+        entry, private = new_ed25519(kid, use)
+        entries.append(entry)
         keys[kid] = private
     stored = {
         "_note": "TEST KEYS ONLY. Private keys for the local witness. Do not commit.",
@@ -86,8 +61,8 @@ def load_or_create_keys():
         "operator": OPERATOR,
         "keys": entries,
     }
-    PRIVATE.write_text(json.dumps(stored, indent=2) + "\n")
-    PRIVATE.chmod(0o600)
+    write(path, stored)
+    path.chmod(0o600)
     return stored, keys
 
 
@@ -110,13 +85,11 @@ def public_key_set(stored):
     }
 
 
-def sign_cose(private, kid, payload, subject):
-    body = verify.jcs(payload).encode()
-    header = {1: -8, 3: "application/json", 4: kid.encode(), 15: {1: WITNESS, 2: subject}}
-    protected = cbor2.dumps(header, canonical=True)
-    signed = cbor2.dumps(["Signature1", protected, b"", body], canonical=True)
-    signature = private.sign(signed)
-    return cbor2.dumps(cbor2.CBORTag(18, [protected, {}, body, signature]), canonical=True)
+def ssl_context():
+    context = ssl.create_default_context()
+    context.load_verify_locations(CERT)
+    context.check_hostname = False
+    return context
 
 
 def fetch(url):
@@ -125,15 +98,15 @@ def fetch(url):
     leaf = None
     status = None
     body = b""
+    context = ssl_context()
     for _ in range(5):
         parsed = urlparse(current)
-        if parsed.scheme != "https" or not parsed.hostname:
-            raise ValueError("source must be an https URI")
         path = parsed.path or "/"
         if parsed.query:
             path += "?" + parsed.query
-        context = ssl.create_default_context()
-        conn = http.client.HTTPSConnection(parsed.hostname, parsed.port or 443, context=context, timeout=20)
+        conn = http.client.HTTPSConnection(
+            parsed.hostname, parsed.port or 443, context=context, timeout=20,
+        )
         try:
             conn.request("GET", path, headers={"Accept": "application/json", "Host": parsed.hostname})
             if conn.sock is not None:
@@ -145,9 +118,9 @@ def fetch(url):
         finally:
             conn.close()
         if status in (301, 302, 303, 307, 308) and location:
-            current = location if location.startswith("https://") else current
             if not location.startswith("https://"):
                 raise ValueError("redirect is not https")
+            current = location
             continue
         return {
             "fetchedAt": fetched_at,
@@ -159,12 +132,14 @@ def fetch(url):
     raise ValueError("too many redirects")
 
 
-def write(path, data):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if isinstance(data, bytes):
-        path.write_bytes(data)
-    else:
-        path.write_text(data if isinstance(data, str) else json.dumps(data, indent=2) + "\n")
+def fingerprints_of(body):
+    doc = json.loads(body)
+    prints = []
+    for key in doc.get("keys") or []:
+        value = verify.thumbprint(key)
+        if value and value not in prints:
+            prints.append(value)
+    return prints
 
 
 def manifest_entry(root, relative, role):
@@ -172,115 +147,69 @@ def manifest_entry(root, relative, role):
     return {"path": relative, "role": role, "sha256": verify.sha256_hash(raw)}
 
 
-def build(source, out):
-    stored, private = load_or_create_keys()
+def clear_out(out):
     if out.exists():
-        for path in sorted(out.rglob("*"), reverse=True):
-            if path.is_file():
-                path.unlink()
-            elif path.is_dir():
-                path.rmdir()
-    out.mkdir(parents=True, exist_ok=True)
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
 
-    subject = "https://" + urlparse(source).hostname
-    started = now()
-    watch = {
-        "version": "0.2",
-        "sourceUri": source,
-        "subject": subject,
-        "declaredInterval": "PT1H",
-        "startedAt": started,
-    }
-    watch_raw = sign_cose(private["local-rec-1"], "local-rec-1", watch, subject)
-    watch_hash = verify.sha256_hash(watch_raw)
-    write(out / "watch" / "source.cose", watch_raw)
-    write(out / "watch" / "source.payload.json", watch)
 
-    unavailable = None
-    fetched = None
+def build(out, reads_before, reads_after, pause):
+    stored, private = load_or_create_keys()
+    cosigner_store, cosigner_keys = ensure_cosigners()
+    clear_out(out)
+    server = serve()
     try:
-        fetched = fetch(source)
-    except (OSError, ValueError, socket.timeout, ssl.SSLError) as exc:
-        unavailable = str(exc) or exc.__class__.__name__
-
-    records = []
-    prev = None
-    recorded = now()
-
-    def add_record(payload, name):
-        nonlocal prev
-        payload = dict(payload)
-        payload["prev"] = prev
-        raw = sign_cose(private["local-rec-1"], "local-rec-1", payload, subject)
-        digest = verify.sha256_hash(raw)
-        write(out / "records" / (name + ".cose"), raw)
-        write(out / "records" / (name + ".payload.json"), payload)
-        records.append({"path": out / "records" / (name + ".cose"), "hash": digest, "payload": payload, "raw": raw})
-        prev = digest
-
-    if unavailable or fetched is None or fetched["httpStatus"] != 200:
-        reason = "other"
-        detail = unavailable or ("http status " + str(fetched["httpStatus"] if fetched else "none"))
-        if fetched and fetched["httpStatus"] and fetched["httpStatus"] >= 400:
-            reason = "http-error"
-        payload = {
+        discovery = fetch(ISSUER + "/.well-known/openid-configuration")
+        write(out / "raw" / "discovery.json", discovery["body"])
+        source = json.loads(discovery["body"])["jwks_uri"]
+        subject = json.loads(discovery["body"])["issuer"]
+        started = now()
+        watch = {
             "version": "0.2",
-            "type": "observation",
-            "subject": subject,
-            "recordedAt": recorded,
             "sourceUri": source,
-            "fetchedAt": fetched["fetchedAt"] if fetched else started,
-            "status": "unavailable",
-            "reason": reason,
-            "reasonDetail": detail,
-            "watchDeclarationHash": watch_hash,
-            "adapter": ADAPTER,
+            "subject": subject,
+            "declaredInterval": "PT1M",
+            "startedAt": started,
         }
-        if fetched:
-            payload["finalUri"] = fetched["finalUri"]
-            payload["httpStatus"] = fetched["httpStatus"]
+        watch_raw = sign_cose(private["local-rec-1"], "local-rec-1", watch, subject)
+        watch_hash = verify.sha256_hash(watch_raw)
+        write(out / "watch" / "idp.cose", watch_raw)
+        write(out / "watch" / "idp.payload.json", watch)
+
+        records = []
+        prev = None
+        seen = []
+        read_index = 0
+
+        def add_record(payload, name):
+            nonlocal prev
+            payload = dict(payload)
+            payload["prev"] = prev
+            raw = sign_cose(private["local-rec-1"], "local-rec-1", payload, subject)
+            digest = verify.sha256_hash(raw)
+            write(out / "records" / (name + ".cose"), raw)
+            write(out / "records" / (name + ".payload.json"), payload)
+            records.append({
+                "path": out / "records" / (name + ".cose"),
+                "hash": digest,
+                "payload": payload,
+                "raw": raw,
+            })
+            prev = digest
+            return records[-1]
+
+        def observe_once():
+            nonlocal read_index
+            read_index += 1
+            fetched = fetch(source)
+            write(out / "raw" / ("jwks-%02d.json" % read_index), fetched["body"])
             if fetched.get("leaf"):
-                write(out / "raw" / "tls-leaf.der", fetched["leaf"])
-                payload["tlsCertFingerprint"] = verify.sha256_hash(fetched["leaf"])
-        add_record(payload, "01-unavailable")
-    else:
-        write(out / "raw" / "jwks.json", fetched["body"])
-        document_hash = verify.sha256_hash(fetched["body"])
-        tls_hash = None
-        if fetched.get("leaf"):
-            write(out / "raw" / "tls-leaf.der", fetched["leaf"])
-            tls_hash = verify.sha256_hash(fetched["leaf"])
-        try:
-            doc = json.loads(fetched["body"])
-            keys = doc.get("keys") if isinstance(doc, dict) else None
-        except ValueError:
-            keys = None
-        if not isinstance(keys, list) or not keys:
-            add_record({
-                "version": "0.2",
-                "type": "observation",
-                "subject": subject,
-                "recordedAt": recorded,
-                "sourceUri": source,
-                "fetchedAt": fetched["fetchedAt"],
-                "status": "unavailable",
-                "reason": "other",
-                "reasonDetail": "response is not a JWKS",
-                "watchDeclarationHash": watch_hash,
-                "adapter": ADAPTER,
-                "finalUri": fetched["finalUri"],
-                "httpStatus": fetched["httpStatus"],
-            }, "01-unavailable")
-        else:
-            prints = []
-            for key in keys:
-                if isinstance(key, dict):
-                    value = verify.thumbprint(key)
-                    if value and value not in prints:
-                        prints.append(value)
-            if not prints:
-                raise SystemExit("the key set has no key this witness can fingerprint")
-            for index, fingerprint in enumerate(prints, start=1):
+                write(out / "raw" / ("tls-leaf-%02d.der" % read_index), fetched["leaf"])
+            document_hash = verify.sha256_hash(fetched["body"])
+            tls_hash = verify.sha256_hash(fetched["leaf"]) if fetched.get("leaf") else None
+            present = fingerprints_of(fetched["body"]) if fetched["httpStatus"] == 200 else []
+            recorded = now()
+            if fetched["httpStatus"] != 200 or not present:
                 payload = {
                     "version": "0.2",
                     "type": "observation",
@@ -288,7 +217,30 @@ def build(source, out):
                     "recordedAt": recorded,
                     "sourceUri": source,
                     "fetchedAt": fetched["fetchedAt"],
-                    "status": "present",
+                    "status": "unavailable",
+                    "reason": "http-error" if fetched["httpStatus"] != 200 else "other",
+                    "watchDeclarationHash": watch_hash,
+                    "adapter": ADAPTER,
+                    "finalUri": fetched["finalUri"],
+                    "httpStatus": fetched["httpStatus"],
+                }
+                if tls_hash:
+                    payload["tlsCertFingerprint"] = tls_hash
+                add_record(payload, "%02d-unavailable" % (len(records) + 1))
+                return
+            for fingerprint in present:
+                if fingerprint not in seen:
+                    seen.append(fingerprint)
+            for fingerprint in list(seen):
+                status = "present" if fingerprint in present else "absent"
+                payload = {
+                    "version": "0.2",
+                    "type": "observation",
+                    "subject": subject,
+                    "recordedAt": recorded,
+                    "sourceUri": source,
+                    "fetchedAt": fetched["fetchedAt"],
+                    "status": status,
                     "keyFingerprint": fingerprint,
                     "keyFingerprintKind": "jwk-thumbprint",
                     "documentHash": document_hash,
@@ -299,69 +251,167 @@ def build(source, out):
                 }
                 if tls_hash:
                     payload["tlsCertFingerprint"] = tls_hash
-                add_record(payload, "%02d-present" % index)
+                add_record(payload, "%02d-%s" % (len(records) + 1, status))
 
-    checkpoint = {
-        "witness": WITNESS,
-        "head": records[-1]["hash"],
-        "size": len(records),
-        "issuedAt": now(),
-    }
-    checkpoint_raw = sign_cose(private["local-log-1"], "local-log-1", checkpoint, subject)
-    write(out / "checkpoint.cose", checkpoint_raw)
-    write(out / "checkpoint.payload.json", checkpoint)
-    write(out / "witness-keys.json", public_key_set(stored))
+        for _ in range(reads_before):
+            observe_once()
+            time.sleep(pause)
+        rotate()
+        for index in range(reads_after):
+            observe_once()
+            if index + 1 < reads_after:
+                time.sleep(pause)
 
-    prefix = "https://witness.local/records/"
-    watches = {watch_hash: watch}
-    answer = asof.recompute(
-        records, watches, [], None, records[-1]["payload"]["recordedAt"],
-        None, prefix, subject, None,
-    )
-    write(out / "asof-answer.json", answer)
-    write(out / "README.md", (
-        "# Local witness bundle\n\n"
-        "TEST KEYS ONLY. Produced by `python3 witness/observe.py`.\n\n"
-        "This bundle records one fetch of `%s`. "
-        "The checkpoint is signed. It has no anchor, so a verifier reports the anchor as not checked. "
-        "A pass means these bytes check out. It does not mean a production witness saw the key.\n\n"
-        "```sh\npython3 verifier/verify.py examples/witness-local\n```\n"
-    ) % source)
+        last_observation = records[-1]
+        token_path = out / "anchors" / "record-timestamp.tsr"
+        token_path.parent.mkdir(parents=True, exist_ok=True)
+        token = stamp(last_observation["raw"], token_path)
+        stamped_at = now()
+        add_record({
+            "version": "0.2",
+            "type": "timestamp",
+            "subject": subject,
+            "recordedAt": stamped_at,
+            "timestampType": "timestamp-authority",
+            "issuer": "KER local TSA TEST ONLY",
+            "timestampedAt": stamped_at,
+            "timestampedHash": last_observation["hash"],
+            "receiptHash": verify.sha256_hash(token),
+        }, "%02d-timestamp" % (len(records) + 1))
 
-    files = []
-    for path in sorted(out.rglob("*")):
-        if not path.is_file() or path.name == "bundle.json":
-            continue
-        relative = path.relative_to(out).as_posix()
-        role = "other"
-        if relative.startswith("records/") and relative.endswith(".cose"):
-            role = "record"
-        elif relative.startswith("records/"):
-            role = "record payload (readable copy)"
-        elif relative.startswith("watch/") and relative.endswith(".cose"):
-            role = "watch declaration"
-        elif relative.startswith("raw/"):
-            role = "raw response or proof"
-        files.append(manifest_entry(out, relative, role))
-    bundle = {
-        "_note": "Non-normative bundle layout for the local witness. Locations under https://witness.local/records/NN map to records/NN-*.cose.",
-        "witnessKeySet": "witness-keys.json",
-        "files": files,
-    }
-    write(out / "bundle.json", bundle)
-    return out
+        checkpoint = {
+            "witness": WITNESS,
+            "head": records[-1]["hash"],
+            "size": len(records),
+            "issuedAt": now(),
+        }
+        checkpoint_raw = sign_cose(private["local-log-1"], "local-log-1", checkpoint, subject)
+        write(out / "checkpoint.cose", checkpoint_raw)
+        write(out / "checkpoint.payload.json", checkpoint)
+        checkpoint_hash = verify.sha256_hash(checkpoint_raw)
+
+        countersign_bytes = countersign(checkpoint_hash, cosigner_keys)
+        write(out / "anchors" / "checkpoint-countersign.cbor", countersign_bytes)
+        checkpoint_token = stamp(checkpoint_raw, out / "anchors" / "checkpoint-tsa-token.tsr")
+        anchored_at_countersign = now()
+        anchored_at_tsa = now()
+        anchored = {
+            "checkpointCose": b64(checkpoint_raw),
+            "checkpointHash": checkpoint_hash,
+            "checkpoint": checkpoint,
+            "anchors": [
+                {
+                    "type": "tsa-token",
+                    "issuer": "KER local TSA TEST ONLY",
+                    "anchoredAt": anchored_at_tsa,
+                    "anchoredHash": checkpoint_hash,
+                    "proofHash": verify.sha256_hash(checkpoint_token),
+                },
+                {
+                    "type": "countersign-set",
+                    "issuer": "cosigner-1, cosigner-2 of 3 (TEST)",
+                    "anchoredAt": anchored_at_countersign,
+                    "anchoredHash": checkpoint_hash,
+                    "proofHash": verify.sha256_hash(countersign_bytes),
+                },
+            ],
+        }
+        write(out / "anchored-checkpoint.json", anchored)
+        write(out / "witness-keys.json", public_key_set(stored))
+        write(out / "trust" / "cosigners.json", public_cosigners(cosigner_store))
+        copy_tsa_trust(out / "trust")
+
+        profile = json.loads(PROFILE.read_text())
+        profile_hash = verify.sha256_hash(verify.jcs(profile).encode())
+        prefix = "https://witness.local/records/"
+        watches = {watch_hash: watch}
+        checkpoints = [{"size": checkpoint["size"], "anchors": anchored["anchors"]}]
+        decided = records[-1]["payload"]["recordedAt"]
+        for name, decision_class in (
+            ("asof-high-consequence.json", "high-consequence"),
+            ("asof-routine.json", "routine"),
+        ):
+            answer = asof.recompute(
+                records, watches, checkpoints, profile, decided,
+                decision_class, prefix, subject, profile_hash,
+            )
+            write(out / name, answer)
+        cited = last_observation
+        for name, decision_class in (
+            ("decision-high-consequence.json", "high-consequence"),
+            ("decision-routine.json", "routine"),
+        ):
+            write(out / name, {
+                "_note": "A relying party's citation of the record it relied on.",
+                "decisionId": "local-" + decision_class,
+                "decidedAt": decided,
+                "subject": subject,
+                "decisionClass": decision_class,
+                "keyFingerprint": cited["payload"]["keyFingerprint"],
+                "evidence": {
+                    "citation": {
+                        "recordHash": cited["hash"],
+                        "location": prefix + cited["path"].name[:2],
+                    },
+                    "profile": profile["name"],
+                    "profileHash": profile_hash,
+                },
+            })
+
+        write(out / "README.md", (
+            "# Local witness bundle\n\n"
+            "TEST KEYS ONLY. Produced by `python3 witness/observe.py`.\n\n"
+            "The witness reads a local example identity provider the way the "
+            "Auctaine sign-in audit profile asks: discovery document, then the "
+            "`jwks_uri`, with `finalUri` after the redirect. The watch is `PT1M`, "
+            "the provider's default read cadence. After the first reads the "
+            "provider replaces its key. The checkpoint carries a test TSA token "
+            "and a countersign set of 2 of 3.\n\n"
+            "```sh\npython3 verifier/verify.py examples/witness-local\n```\n"
+        ))
+
+        files = []
+        for path in sorted(out.rglob("*")):
+            if not path.is_file() or path.name == "bundle.json":
+                continue
+            relative = path.relative_to(out).as_posix()
+            role = "other"
+            if relative.startswith("records/") and relative.endswith(".cose"):
+                role = "record"
+            elif relative.startswith("records/"):
+                role = "record payload (readable copy)"
+            elif relative.startswith("watch/") and relative.endswith(".cose"):
+                role = "watch declaration"
+            elif relative.startswith("raw/") or relative.startswith("anchors/"):
+                role = "raw response or proof"
+            elif relative.startswith("trust/"):
+                role = "trust root (the verifier must already trust it)"
+            files.append(manifest_entry(out, relative, role))
+        write(out / "bundle.json", {
+            "_note": "Non-normative bundle layout for the local witness. Locations under https://witness.local/records/NN map to records/NN-*.cose.",
+            "witnessKeySet": "witness-keys.json",
+            "profile": "../auctaine-sign-in-audit.json",
+            "checkpoints": ["anchored-checkpoint.json"],
+            "files": files,
+        })
+        return out
+    finally:
+        server.shutdown()
 
 
 def main(argv):
-    parser = argparse.ArgumentParser(description="Fetch a public key directory and write a local Level 1 bundle.")
-    parser.add_argument("--source", default=DEFAULT_SOURCE)
+    parser = argparse.ArgumentParser(description="Watch a local example identity provider and write a Level 1 bundle.")
     parser.add_argument("--out", default=str(DEFAULT_OUT))
+    parser.add_argument("--reads-before", type=int, default=READS_BEFORE_ROTATION)
+    parser.add_argument("--reads-after", type=int, default=READS_AFTER_ROTATION)
+    parser.add_argument("--pause", type=float, default=PAUSE_SECONDS)
     args = parser.parse_args(argv[1:])
-    out = build(args.source, Path(args.out))
+    out = build(Path(args.out), args.reads_before, args.reads_after, args.pause)
     print(out)
     print("private keys:", PRIVATE)
     return 0
 
 
 if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
     sys.exit(main(sys.argv))

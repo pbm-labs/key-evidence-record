@@ -1,22 +1,16 @@
 # Local witness
 
-**TEST KEYS ONLY.** This is a local Level 1 witness, not a service.
+**TEST KEYS ONLY.** This is a local Level 1 witness, shaped for the Auctaine sign-in audit profile. It is not a service.
 
-It fetches one public key directory, signs a watch declaration and one Observation per key, chains the records, and signs a checkpoint. It then writes a bundle under [`examples/witness-local/`](../examples/witness-local/). The reference verifier checks that bundle.
+It starts a local example identity provider, reads the discovery document and then the `jwks_uri`, and signs one Observation per key on each read. The watch is declared at `PT1M`, the cadence that profile's reviewer described as the provider default. After the first reads the provider replaces its key, so the later records show the old key absent and the new key present. There is no rotation fact: authorization stays none.
+
+The checkpoint is signed by a separate log key and anchored twice, with a test TSA token and a countersign set of 2 of 3. Those cosigners stand in for an archive kept apart from the witness.
 
 ```sh
 python3 witness/observe.py
 python3 verifier/verify.py examples/witness-local
 ```
 
-The default source is `https://www.googleapis.com/oauth2/v3/certs`. Another https JWKS:
+The private keys are created on first run in `witness/private/`. That directory is not committed. The public halves are written into the bundle.
 
-```sh
-python3 witness/observe.py --source https://www.googleapis.com/oauth2/v3/certs
-```
-
-The private keys are created on first run in `witness/private/keys.json`. That directory is not committed. The public half is written into the bundle as `witness-keys.json`.
-
-The checkpoint has no anchor. A time-stamp token or a countersign set is what would let a later reader trust the witness clock. Until then the verifier reports the missing anchor as not checked.
-
-A pass means the signed bytes, the hash chain, the raw response, and the recomputed `asOf` answer check out. It does not mean a production witness saw the key.
+A pass means the signed bytes, the hash chain, the raw responses, the anchors, and the recomputed `asOf` answers check out. It does not mean a production witness saw a real provider's key.

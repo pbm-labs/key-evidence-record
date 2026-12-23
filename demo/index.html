@@ -81,6 +81,14 @@
 
     <h2 style="margin-top: 28px;">The record both decisions cite</h2>
     <article id="record"></article>
+
+    <h2 style="margin-top: 36px;">A watch that just ran</h2>
+    <p>The local witness reads an example identity provider the way this profile asks: the discovery document, then the key set it names. After a few reads the provider replaces its key. The old key is then absent, the new key is present, and the checkpoint carries a time-stamp token and a countersign set.</p>
+    <p class="muted" id="local-note">Run <code>python3 witness/observe.py</code> to produce that bundle.</p>
+    <p>
+      <button id="local-verify" type="button">Check the local watch</button>
+    </p>
+    <div class="grid" id="local-cases"></div>
   </main>
   <script>
     const statusEl = document.getElementById("status");
@@ -90,13 +98,16 @@
       return "<dt>" + label + "</dt><dd>" + value + "</dd>";
     }
 
-    function card(title, answer, decision) {
-      const pair = answer.pairs[0];
-      const grade = answer.evaluation.pairs[0];
+    function card(title, answer, decision, pairIndex) {
+      const index = pairIndex || 0;
+      const pair = answer.pairs[index];
+      const grade = answer.evaluation.pairs[index];
       return "<article><h2>" + title + "</h2><dl>"
         + row("Decision", decision.decisionId + " at " + decision.decidedAt)
         + row("Cited record", decision.evidence.citation.recordHash)
+        + row("Key", pair.keyFingerprint)
         + row("Key last confirmed", pair.lastConfirmedBefore)
+        + row("First seen absent", pair.firstAbsentAfter || "—")
         + row("Observation age", grade.observationAge + " · limit " + grade.maxAgeInForce)
         + row("Observation at decision", grade.observationAtDecision)
         + row("Time", grade.time)
@@ -137,8 +148,24 @@
       const result = await fetch("/api/tamper").then((response) => response.json());
       show(result, "Tamper check");
     };
+    document.getElementById("local-verify").onclick = async () => {
+      statusEl.textContent = "Checking the local watch…";
+      show(await fetch("/api/local-verify").then((response) => response.json()), "Local watch");
+    };
+
+    async function loadLocal() {
+      const data = await fetch("/api/local").then((response) => response.json());
+      if (!data.ready) return;
+      document.getElementById("local-note").textContent =
+        "Two keys appear in this watch. One was replaced. The answers below are the high-consequence reading of each key.";
+      const high = data.high;
+      document.getElementById("local-cases").innerHTML = high.pairs.map((pair, index) =>
+        card(pair.firstAbsentAfter ? "Key replaced" : "Key now published", high, data.decisionHigh, index)
+      ).join("");
+    }
 
     loadCase();
+    loadLocal();
   </script>
 </body>
 </html>

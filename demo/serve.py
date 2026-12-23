@@ -23,6 +23,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 DEMO = Path(__file__).resolve().parent
 VECTORS = REPO / "examples" / "auctaine-vectors"
+LOCAL = REPO / "examples" / "witness-local"
 VERIFY = REPO / "verifier" / "verify.py"
 HOST = "127.0.0.1"
 PORT = 8765
@@ -92,6 +93,26 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/api/tamper":
             self.send_json(tampered_verify())
+            return
+        if self.path == "/api/local":
+            if not (LOCAL / "asof-high-consequence.json").exists():
+                self.send_json({"ready": False})
+                return
+            high = json.loads((LOCAL / "asof-high-consequence.json").read_text())
+            routine = json.loads((LOCAL / "asof-routine.json").read_text())
+            self.send_json({
+                "ready": True,
+                "high": high,
+                "routine": routine,
+                "decisionHigh": json.loads((LOCAL / "decision-high-consequence.json").read_text()),
+                "decisionRoutine": json.loads((LOCAL / "decision-routine.json").read_text()),
+            })
+            return
+        if self.path == "/api/local-verify":
+            if not (LOCAL / "bundle.json").exists():
+                self.send_json({"ok": False, "output": "Run python3 witness/observe.py first."})
+                return
+            self.send_json(run_verify(LOCAL))
             return
         self.send_json({"error": "not found"}, 404)
 

@@ -497,8 +497,47 @@ def check_anchor(bundle, report, label, anchor, checkpoint_hash, keys, threshold
             handle.close()
             token = Path(handle.name)
         report.ok(openssl_ts(bundle, token, checkpoint_raw), label + " time-stamp token")
+    elif kind == "evm-receipt-proof":
+        check_evm_proof(bundle, report, label, proof_bytes)
     else:
         report.skip(label + " anchor type " + kind + " not checked")
+
+
+def check_evm_proof(bundle, report, label, proof_bytes):
+    """Check the packaged shape. Inclusion is checked only with a trusted block hash."""
+    try:
+        proof = cbor2.loads(proof_bytes)
+    except Exception as exc:
+        report.ok(False, label + " evm proof is not CBOR: " + str(exc))
+        return
+    report.ok(isinstance(proof, dict), label + " evm proof is a map")
+    if not isinstance(proof, dict):
+        return
+    required = {
+        1: "chain id",
+        2: "block hash",
+        3: "block header",
+        4: "transaction",
+        5: "receipt",
+        6: "receipt proof",
+        7: "receipts root",
+    }
+    for key, name in required.items():
+        report.ok(key in proof, label + " evm proof has " + name)
+    block_hash = proof.get(2)
+    report.ok(isinstance(block_hash, (bytes, bytearray)) and len(block_hash) == 32, label + " evm block hash is 32 bytes")
+    report.ok(isinstance(proof.get(6), list) and proof.get(6), label + " evm receipt proof is a non-empty list")
+    trusted = bundle.root / "trust" / "evm-block-hash"
+    if not trusted.exists():
+        report.skip(label + " evm-receipt-proof needs a trusted block hash")
+        return
+    expected = trusted.read_bytes().strip()
+    if expected.startswith(b"0x"):
+        expected = bytes.fromhex(expected[2:].decode())
+    elif len(expected) == 64:
+        expected = bytes.fromhex(expected.decode())
+    report.ok(block_hash == expected, label + " evm block hash matches the trusted hash")
+    report.skip(label + " evm receipt inclusion is not checked by this verifier")
 
 
 def check_unanchored_checkpoints(bundle, keys, schema, records):
@@ -648,6 +687,31 @@ def check_profile(bundle, profile_schema):
     return profile
 
 
+def check_profile_observations(bundle, profile, records, watches):
+    report = bundle.report
+    required = profile.get("requiredObservationFields") or []
+    widest = duration_seconds(profile.get("maxDeclaredInterval"))
+    for declaration in watches.values():
+        interval = duration_seconds(declaration.get("declaredInterval"))
+        if widest is not None and interval is not None:
+            report.ok(interval <= widest, "watch interval is within the profile maximum")
+    adapters = []
+    for item in profile.get("sourceFormats") or []:
+        adapters.extend(item.get("adapters") or [])
+    for item in records:
+        payload = item["payload"]
+        if payload.get("type") != "observation":
+            continue
+        label = item["path"].name
+        status = payload.get("status")
+        for field in required:
+            if field == "watchDeclarationHash" or status in ("present", "absent"):
+                report.ok(field in payload, label + " has profile field " + field)
+        adapter = (payload.get("adapter") or {}).get("name")
+        if adapters and status in ("present", "absent"):
+            report.ok(adapter in adapters, label + " adapter is one the profile names")
+
+
 def expect_fail(report, label, condition_failed):
     report.ok(condition_failed, label)
 
@@ -736,6 +800,8 @@ def verify_bundle(root):
     watches = check_watch(bundle, keys, schema)
     raws = raw_index(bundle)
     records = check_records(bundle, keys, schema, watches, raws)
+    if profile is not None:
+        check_profile_observations(bundle, profile, records, watches)
     check_checkpoints(bundle, keys, schema, records, threshold)
     check_unanchored_checkpoints(bundle, keys, schema, records)
     check_answers(bundle, schema, profile, records, watches)
