@@ -576,7 +576,7 @@ def locations_for(bundle, records):
     """Map a citation location to a record hash, using the trailing record number."""
     by_number = {}
     for item in records:
-        by_number[item["path"].name[:2]] = item["hash"]
+        by_number[item["path"].name.split("-", 1)[0]] = item["hash"]
     return by_number
 
 

@@ -84,7 +84,7 @@
 
     <h2 style="margin-top: 36px;">A watch that just ran</h2>
     <p>The local witness reads an example identity provider the way this profile asks: the discovery document, then the key set it names. After a few reads the provider replaces its key. The old key is then absent, the new key is present, and the checkpoint carries a time-stamp token and a countersign set.</p>
-    <p class="muted" id="local-note">Run <code>python3 witness/observe.py</code> to produce that bundle.</p>
+    <p class="muted" id="local-note">Run <code>python3 witness/observe.py</code> to produce that bundle, or <code>python3 witness/watch.py</code> to keep the watch running.</p>
     <p>
       <button id="local-verify" type="button">Check the local watch</button>
     </p>
@@ -156,9 +156,13 @@
     async function loadLocal() {
       const data = await fetch("/api/local").then((response) => response.json());
       if (!data.ready) return;
-      document.getElementById("local-note").textContent =
-        "Two keys appear in this watch. One was replaced. The answers below are the high-consequence reading of each key.";
       const high = data.high;
+      const replaced = high.pairs.filter((pair) => pair.firstAbsentAfter).length;
+      const published = high.pairs.length - replaced;
+      document.getElementById("local-note").textContent =
+        high.pairs.length + " keys appear in this watch. "
+        + replaced + " replaced, " + published + " still published. "
+        + "The answers below are the high-consequence reading of each key.";
       document.getElementById("local-cases").innerHTML = high.pairs.map((pair, index) =>
         card(pair.firstAbsentAfter ? "Key replaced" : "Key now published", high, data.decisionHigh, index)
       ).join("");

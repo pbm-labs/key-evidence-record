@@ -23,8 +23,11 @@ ADAPTER = {"name": "auctaine-oidc-keys", "version": "0.0.0-test"}
 
 
 def now():
-    moment = datetime.now(timezone.utc).replace(microsecond=0)
-    return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
+    moment = datetime.now(timezone.utc)
+    text = moment.strftime("%Y-%m-%dT%H:%M:%S")
+    if moment.microsecond:
+        text += ".%06d" % moment.microsecond
+    return text + "Z"
 
 
 def b64(data):

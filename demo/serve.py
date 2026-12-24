@@ -110,7 +110,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/api/local-verify":
             if not (LOCAL / "bundle.json").exists():
-                self.send_json({"ok": False, "output": "Run python3 witness/observe.py first."})
+                self.send_json({"ok": False, "output": "Run python3 witness/observe.py or python3 witness/watch.py first."})
                 return
             self.send_json(run_verify(LOCAL))
             return

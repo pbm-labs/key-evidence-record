@@ -11,6 +11,16 @@ python3 witness/observe.py
 python3 verifier/verify.py examples/witness-local
 ```
 
+To keep the watch running, and to resume the same chain later:
+
+```sh
+python3 witness/watch.py
+python3 witness/watch.py --cycles 3 --every 2
+python3 witness/watch.py --rotate
+```
+
+`--every` is the pause between reads. The signed declaration stays `PT1M`. `--rotate` replaces the provider key before the next reads. Ctrl-C writes a final checkpoint and stops. A later start continues the same records, checkpoints and anchors.
+
 The private keys are created on first run in `witness/private/`. That directory is not committed. The public halves are written into the bundle.
 
 A pass means the signed bytes, the hash chain, the raw responses, the anchors, and the recomputed `asOf` answers check out. It does not mean a production witness saw a real provider's key.

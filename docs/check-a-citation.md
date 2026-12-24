@@ -56,7 +56,7 @@ python3 witness/observe.py
 python3 verifier/verify.py examples/witness-local
 ```
 
-The local witness watches an example identity provider and signs what it saw with test keys. The private keys stay in `witness/private/`, which is not committed. The checkpoint carries a test TSA token and a countersign set.
+The local witness watches an example identity provider and signs what it saw with test keys. The private keys stay in `witness/private/`, which is not committed. The checkpoint carries a test TSA token and a countersign set. `python3 witness/watch.py` keeps reading on the declared cadence and, on a later start, continues the same chain.
 
 ## See the two decisions
 
@@ -64,7 +64,7 @@ The local witness watches an example identity provider and signs what it saw wit
 python3 demo/serve.py
 ```
 
-Open http://127.0.0.1:8765. The page shows the high-consequence decision at 15:00 and the routine decision at 15:04. Both cite the observation fetched at 14:59:20. At 15:00 that observation is 40 seconds old and inside the one-minute window. At 15:04 it is 4 minutes 40 seconds old: inside the routine limit of 10 minutes, and the one-minute rule does not apply. If `python3 witness/observe.py` has been run, the same page also shows the local watch, including the key that was replaced.
+Open http://127.0.0.1:8765. The page shows the high-consequence decision at 15:00 and the routine decision at 15:04. Both cite the observation fetched at 14:59:20. At 15:00 that observation is 40 seconds old and inside the one-minute window. At 15:04 it is 4 minutes 40 seconds old: inside the routine limit of 10 minutes, and the one-minute rule does not apply. If `python3 witness/observe.py` or `python3 witness/watch.py` has been run, the same page also shows the local watch, including each key that was replaced.
 
 **Change one byte and check again** copies the bundle, flips one byte of the cited record, and runs the verifier on the copy. The check fails. The original bundle is left as it is.
 

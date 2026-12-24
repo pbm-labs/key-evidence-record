@@ -62,8 +62,12 @@ def existed(record, as_of):
     return parse_time(record["payload"]["recordedAt"]) <= as_of
 
 
+def record_id(name):
+    return name.split("-", 1)[0]
+
+
 def location_of(record, prefix):
-    return prefix + record["path"].name[:2]
+    return prefix + record_id(record["path"].name)
 
 
 def citation(record, prefix):
