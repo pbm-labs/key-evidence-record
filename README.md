@@ -17,7 +17,7 @@ Draft v0.2, for review. Fields can change after review. v0 and v0.1 stay availab
 - [`verifier/verify.py`](verifier/verify.py): one offline check for either bundle. It recomputes the `asOf` answer from the records and compares it with the stored answer. [`docs/check-a-citation.md`](docs/check-a-citation.md) says how to run it and what a pass does not say.
 - [`witness/observe.py`](witness/observe.py): a local Level 1 witness for the Auctaine sign-in audit profile. It watches an example identity provider, records a key replacement, anchors the checkpoint, and writes a bundle the verifier accepts. [`witness/watch.py`](witness/watch.py) keeps that watch running and resumes the same chain later. `python3 witness/watch.py --issuer https://accounts.google.com` watches a public issuer with the same adapter. The private keys stay uncommitted.
 - [`demo/`](demo/): a local page for the two Auctaine decisions, and for a watch when it has been run. `python3 demo/serve.py`, then open http://127.0.0.1:8765.
-- [`site/`](site/): a static page for the draft. Open `site/index.html`.
+- [`site/`](site/): a static page for the draft. The public host is [ker.pbm-labs.com](https://ker.pbm-labs.com). With Node 22.19 or newer, `npm install` and `npm run deploy` publish `site/` there.
 - [`LICENSE`](LICENSE): Creative Commons Attribution 4.0 International.
 
 ## How to review

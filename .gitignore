@@ -2,6 +2,9 @@
 leads.md
 
 .DS_Store
+node_modules/
+.cloudflare/
+.wrangler/
 
 # Local witness keys and the bundles they produce
 witness/private/

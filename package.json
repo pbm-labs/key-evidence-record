@@ -1,0 +1,14 @@
+{
+  "name": "key-evidence-record",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "cf deploy ./site"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "devDependencies": {
+    "cf": "^1.4.0"
+  }
+}
