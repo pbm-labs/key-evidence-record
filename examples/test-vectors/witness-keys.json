@@ -18,6 +18,14 @@
       "kid": "w-log-1",
       "use": "log-signing",
       "validFrom": "2026-11-01T00:00:00Z"
+    },
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "w-receipt-1",
+      "use": "log-signing",
+      "x": "1XqNb6U1IqMO2Xao5GpPHaVyxbyHzNtyIDukzHuVmHc",
+      "validFrom": "2026-11-01T00:00:00Z"
     }
   ]
 }

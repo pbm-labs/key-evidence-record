@@ -33,11 +33,14 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric import ed25519
 
 import asof
+import evm
+import rfc9162
 
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_BUNDLES = (
     REPO / "examples" / "test-vectors",
     REPO / "examples" / "auctaine-vectors",
+    REPO / "examples" / "evm-vectors",
 )
 DURATION = re.compile(
     r"^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$"
@@ -498,13 +501,13 @@ def check_anchor(bundle, report, label, anchor, checkpoint_hash, keys, threshold
             token = Path(handle.name)
         report.ok(openssl_ts(bundle, token, checkpoint_raw), label + " time-stamp token")
     elif kind == "evm-receipt-proof":
-        check_evm_proof(bundle, report, label, proof_bytes)
+        check_evm_proof(bundle, report, label, proof_bytes, checkpoint_hash)
     else:
         report.skip(label + " anchor type " + kind + " not checked")
 
 
-def check_evm_proof(bundle, report, label, proof_bytes):
-    """Check the packaged shape. Inclusion is checked only with a trusted block hash."""
+def check_evm_proof(bundle, report, label, proof_bytes, checkpoint_hash):
+    """Check the packaged proof against a trusted block hash."""
     try:
         proof = cbor2.loads(proof_bytes)
     except Exception as exc:
@@ -513,6 +516,7 @@ def check_evm_proof(bundle, report, label, proof_bytes):
     report.ok(isinstance(proof, dict), label + " evm proof is a map")
     if not isinstance(proof, dict):
         return
+    report.ok(cbor2.dumps(proof, canonical=True) == proof_bytes, label + " evm proof canonical encoding")
     required = {
         1: "chain id",
         2: "block hash",
@@ -537,7 +541,25 @@ def check_evm_proof(bundle, report, label, proof_bytes):
     elif len(expected) == 64:
         expected = bytes.fromhex(expected.decode())
     report.ok(block_hash == expected, label + " evm block hash matches the trusted hash")
-    report.skip(label + " evm receipt inclusion is not checked by this verifier")
+    try:
+        header = proof[3]
+        report.ok(evm.keccak256(header) == bytes(block_hash), label + " evm block hash is the header hash")
+        receipts_root = evm.header_receipts_root(header)
+        report.ok(receipts_root == bytes(proof[7]), label + " evm receipts root matches the header")
+        receipt = proof[5]
+        included = False
+        for index in range(0, 256):
+            key = evm.rlp_encode(index)
+            if evm.verify_proof(receipts_root, key, receipt, proof[6]):
+                included = True
+                break
+        report.ok(included, label + " evm receipt is included under the receipts root")
+        tx = evm.rlp_decode(proof[4])
+        report.ok(isinstance(tx, list) and len(tx) >= 6, label + " evm transaction is an RLP list")
+        data = tx[5] if isinstance(tx, list) and len(tx) >= 6 else b""
+        report.ok(checkpoint_hash.encode() in data, label + " evm transaction carries the checkpoint hash")
+    except Exception as exc:
+        report.ok(False, label + " evm inclusion failed: " + (str(exc) or exc.__class__.__name__))
 
 
 def check_unanchored_checkpoints(bundle, keys, schema, records):
@@ -774,7 +796,22 @@ def check_negative(bundle, keys, schema, profile_schema):
         expect_fail(report, "duplicate class name is rejected", len(names) != len(set(names)))
 
 
-def check_level2(bundle, records):
+def verify_detached(raw, keys, payload):
+    tag, protected, unprotected, stored, signature = cose_parts(raw)
+    if stored is not None:
+        raise ValueError("receipt payload is not detached")
+    header = cbor2.loads(protected)
+    kid = header.get(4)
+    if isinstance(kid, bytes):
+        kid = kid.decode()
+    if kid not in keys:
+        raise ValueError("unknown kid " + str(kid))
+    signed = cbor2.dumps(["Signature1", protected, b"", payload], canonical=True)
+    ed25519.Ed25519PublicKey.from_public_bytes(keys[kid]).verify(signature, signed)
+    return kid, header, unprotected
+
+
+def check_level2(bundle, records, keys):
     report = bundle.report
     path = bundle.root / "level2" / "01-with-receipt.cose"
     if not path.exists() or not records:
@@ -784,9 +821,44 @@ def check_level2(bundle, records):
         digest = record_hash_of(raw)
         report.ok(digest == records[0]["hash"], "level 2 record keeps the level 1 hash")
         report.ok(digest != sha256_hash(raw), "level 2 bytes differ from the level 1 record")
+        report.ok(canonical_ok(raw), "level 2 record canonical encoding")
     except Exception as exc:
         report.ok(False, "level 2 hash rule failed: " + str(exc))
-    report.skip("level 2 receipt is not a verifiable RFC 9942 receipt in these vectors")
+        return
+    try:
+        _, _, unprotected, _, _ = cose_parts(raw)
+        receipts = unprotected.get(394) or []
+        report.ok(isinstance(receipts, list) and receipts, "level 2 record carries a receipt")
+        entries = [item["raw"] for item in records]
+        checkpoint_path = bundle.root / "level2" / "checkpoint.cose"
+        expected_root = None
+        if checkpoint_path.exists():
+            checkpoint_raw = checkpoint_path.read_bytes()
+            kid, _, payload = verify_signature(checkpoint_raw, keys)
+            checkpoint = json.loads(payload)
+            expected_root = checkpoint["head"]
+            report.ok(checkpoint.get("size") == len(records), "level 2 checkpoint size")
+            report.ok(kid in keys, "level 2 checkpoint key")
+        for receipt in receipts:
+            report.ok(isinstance(receipt, (bytes, bytearray)), "level 2 receipt is a byte string")
+            report.ok(canonical_ok(receipt), "level 2 receipt canonical encoding")
+            _, protected, receipt_unprotected, stored, _ = cose_parts(receipt)
+            report.ok(stored is None, "level 2 receipt payload is detached")
+            header = cbor2.loads(protected)
+            report.ok(header.get(395) == 1, "level 2 receipt vds is RFC9162_SHA256")
+            proofs = ((receipt_unprotected.get(396) or {}).get(-1)) or []
+            report.ok(isinstance(proofs, list) and proofs, "level 2 receipt has an inclusion proof")
+            content = cbor2.loads(proofs[0])
+            tree_size, leaf_index, inclusion = content
+            report.ok(tree_size == len(records), "level 2 tree size matches the chain")
+            report.ok(leaf_index == 0, "level 2 receipt is for record 01")
+            root = rfc9162.root_from_inclusion(entries[leaf_index], leaf_index, tree_size, inclusion)
+            verify_detached(receipt, keys, root)
+            report.ok(True, "level 2 inclusion proof and receipt signature")
+            if expected_root is not None:
+                report.ok("sha256:" + b64(root) == expected_root, "level 2 checkpoint head is the Merkle root")
+    except Exception as exc:
+        report.ok(False, "level 2 receipt failed: " + (str(exc) or exc.__class__.__name__))
 
 
 def verify_bundle(root):
@@ -805,7 +877,7 @@ def verify_bundle(root):
     check_checkpoints(bundle, keys, schema, records, threshold)
     check_unanchored_checkpoints(bundle, keys, schema, records)
     check_answers(bundle, schema, profile, records, watches)
-    check_level2(bundle, records)
+    check_level2(bundle, records, keys)
     check_negative(bundle, keys, schema, profile_schema)
     return bundle.report
 

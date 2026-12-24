@@ -1,6 +1,7 @@
 """A Level 1 watch that can start, resume, and keep appending records.
 
-Test keys only. The bundle under examples/witness-local/ is the store.
+Test keys only. The local bundle is examples/witness-local/. A public
+issuer writes examples/witness-public/.
 """
 
 from __future__ import annotations
@@ -10,7 +11,7 @@ import shutil
 import ssl
 import http.client
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import cbor2
 
@@ -25,8 +26,15 @@ from idp import CERT, ISSUER
 import asof
 
 DEFAULT_OUT = REPO / "examples" / "witness-local"
+PUBLIC_OUT = REPO / "examples" / "witness-public"
+PUBLIC_ISSUER = "https://accounts.google.com"
 PROFILE = REPO / "examples" / "auctaine-sign-in-audit.json"
 PREFIX = "https://witness.local/records/"
+
+
+def is_local_issuer(issuer):
+    host = urlparse(issuer).hostname
+    return host in ("127.0.0.1", "localhost")
 
 
 def record_id(name):
@@ -75,20 +83,21 @@ def public_key_set(stored):
     }
 
 
-def ssl_context():
+def ssl_context(local):
     context = ssl.create_default_context()
-    context.load_verify_locations(CERT)
-    context.check_hostname = False
+    if local:
+        context.load_verify_locations(CERT)
+        context.check_hostname = False
     return context
 
 
-def fetch(url):
+def fetch(url, local=False):
     current = url
     fetched_at = now()
     leaf = None
     status = None
     body = b""
-    context = ssl_context()
+    context = ssl_context(local)
     for _ in range(5):
         parsed = urlparse(current)
         path = parsed.path or "/"
@@ -108,6 +117,7 @@ def fetch(url):
         finally:
             conn.close()
         if status in (301, 302, 303, 307, 308) and location:
+            location = urljoin(current, location)
             if not location.startswith("https://"):
                 raise ValueError("redirect is not https")
             current = location
@@ -137,8 +147,10 @@ def decode_payload(raw):
 
 
 class Watch:
-    def __init__(self, out):
+    def __init__(self, out, issuer=None):
         self.out = Path(out)
+        self.issuer = (issuer or ISSUER).rstrip("/")
+        self.local = is_local_issuer(self.issuer)
         self.stored, self.private = load_or_create_keys()
         self.cosigner_store, self.cosigner_keys = ensure_cosigners()
         self.records = []
@@ -155,11 +167,13 @@ class Watch:
         if self.out.exists():
             shutil.rmtree(self.out)
         self.out.mkdir(parents=True)
-        discovery = fetch(ISSUER + "/.well-known/openid-configuration")
+        discovery = fetch(self.issuer + "/.well-known/openid-configuration", self.local)
         write(self.out / "raw" / "discovery.json", discovery["body"])
         doc = json.loads(discovery["body"])
         self.source = doc["jwks_uri"]
         self.subject = doc["issuer"]
+        self.issuer = self.subject.rstrip("/")
+        self.local = is_local_issuer(self.issuer)
         self.watch = {
             "version": "0.2",
             "sourceUri": self.source,
@@ -185,6 +199,8 @@ class Watch:
         self.watch_hash = verify.sha256_hash(watch_raw)
         self.source = self.watch["sourceUri"]
         self.subject = self.watch["subject"]
+        self.issuer = self.subject.rstrip("/")
+        self.local = is_local_issuer(self.issuer)
         for path in sorted((self.out / "records").glob("*.cose")):
             raw = path.read_bytes()
             payload = decode_payload(raw)
@@ -217,7 +233,7 @@ class Watch:
     def observe_once(self):
         self.read_index += 1
         try:
-            fetched = fetch(self.source)
+            fetched = fetch(self.source, self.local)
         except (OSError, ValueError) as exc:
             recorded = now()
             self.add_record({
@@ -413,16 +429,31 @@ class Watch:
             })
 
     def write_readme(self):
+        if self.local:
+            produced = "`python3 witness/observe.py` or `python3 witness/watch.py`"
+            source = (
+                "The witness reads a local example identity provider the way the "
+                "Auctaine sign-in audit profile asks: discovery document, then the "
+                "`jwks_uri`, with `finalUri` after the redirect."
+            )
+            verify = "examples/witness-local"
+        else:
+            produced = "`python3 witness/watch.py --issuer %s`" % self.issuer
+            source = (
+                "The witness reads `%s` the way the Auctaine sign-in audit profile "
+                "asks: discovery document, then the `jwks_uri` it names. `sourceUri` "
+                "is that `jwks_uri`, and `finalUri` is where the request ended."
+                % self.issuer
+            )
+            verify = "examples/witness-public"
         write(self.out / "README.md", (
-            "# Local witness bundle\n\n"
-            "TEST KEYS ONLY. Produced by `python3 witness/observe.py` or "
-            "`python3 witness/watch.py`.\n\n"
-            "The witness reads a local example identity provider the way the "
-            "Auctaine sign-in audit profile asks: discovery document, then the "
-            "`jwks_uri`, with `finalUri` after the redirect. The watch is `PT1M`. "
-            "A later run of `watch.py` resumes this chain instead of starting over. "
-            "Each checkpoint carries a test TSA token and a countersign set of 2 of 3.\n\n"
-            "```sh\npython3 verifier/verify.py examples/witness-local\n```\n"
+            "# Witness bundle\n\n"
+            "TEST KEYS ONLY. Produced by %s.\n\n"
+            "%s The watch is `PT1M`. A later run of `watch.py` resumes this chain "
+            "instead of starting over. Each checkpoint carries a test TSA token "
+            "and a countersign set of 2 of 3.\n\n"
+            "```sh\npython3 verifier/verify.py %s\n```\n"
+            % (produced, source, verify)
         ))
 
     def write_manifest(self):

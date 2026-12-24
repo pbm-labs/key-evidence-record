@@ -29,7 +29,8 @@ There are 27 records and two checkpoints. Checkpoint 1 covers records 01 to 22 a
 | `checkpoint-N.cose`, `anchored-checkpoint-N.json` | The two checkpoints, and each checkpoint with its anchors |
 | `anchors/` | The countersign sets of both checkpoints and the time-stamp token of checkpoint 2 |
 | `trust/` | The roots a verifier must already trust: the test TSA root and certificate, and the cosigner key sets |
-| `level2/01-with-receipt.cose` | Record 01 with a receipt-shaped item under label 394 in its unprotected header |
+| `level2/01-with-receipt.cose` | Record 01 with an RFC 9942 inclusion receipt under label 394 |
+| `level2/checkpoint.cose` | Level 2 checkpoint whose head is the Merkle root of the 27 records |
 | `asof-answer.json` | The expected `asOf` answer, with the `evaluation` block |
 | `decision-record.json` | A relying party's decision record citing the record it relied on |
 | `bundle.json` | The bundle manifest: each file with its role and SHA-256 |
@@ -92,7 +93,7 @@ Each countersign set in `anchors/` is a CBOR array of byte strings. Each byte st
 
 ## Level 2
 
-Replacing only the bytes of the unprotected header item in `level2/01-with-receipt.cose` with `a0` gives back the exact bytes of `records/01-s1-a-present-1.cose`, so the `recordHash` is the same. The receipt-shaped item is not a verifiable RFC 9942 receipt; it is there only to test that rule.
+Replacing only the bytes of the unprotected header item in `level2/01-with-receipt.cose` with `a0` gives back the exact bytes of `records/01-s1-a-present-1.cose`, so the `recordHash` is the same. The receipt is an RFC 9942 inclusion receipt: `vds` 1 (`RFC9162_SHA256`), a detached payload, and an inclusion proof for leaf 0 of the 27 Level 1 records. `level2/checkpoint.cose` is signed by `w-receipt-1`, and its `head` is the Merkle root.
 
 ## What the asOf answer shows
 

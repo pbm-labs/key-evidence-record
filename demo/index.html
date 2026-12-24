@@ -89,6 +89,15 @@
       <button id="local-verify" type="button">Check the local watch</button>
     </p>
     <div class="grid" id="local-cases"></div>
+
+    <h2 style="margin-top: 36px;">A public provider</h2>
+    <p>The same adapter can read a public issuer: the discovery document, then the <code>jwks_uri</code> it names. The witness keys are still test keys. A pass means those bytes check out, not that a production witness is running.</p>
+    <p class="muted" id="public-note">Run <code>python3 witness/watch.py --issuer https://accounts.google.com --cycles 2</code> to produce that bundle.</p>
+    <p>
+      <button id="public-verify" type="button">Check the public watch</button>
+    </p>
+    <article id="public-source" hidden></article>
+    <div class="grid" id="public-cases"></div>
   </main>
   <script>
     const statusEl = document.getElementById("status");
@@ -152,6 +161,10 @@
       statusEl.textContent = "Checking the local watch…";
       show(await fetch("/api/local-verify").then((response) => response.json()), "Local watch");
     };
+    document.getElementById("public-verify").onclick = async () => {
+      statusEl.textContent = "Checking the public watch…";
+      show(await fetch("/api/public-verify").then((response) => response.json()), "Public watch");
+    };
 
     async function loadLocal() {
       const data = await fetch("/api/local").then((response) => response.json());
@@ -168,8 +181,30 @@
       ).join("");
     }
 
+    async function loadPublic() {
+      const data = await fetch("/api/public").then((response) => response.json());
+      if (!data.ready) return;
+      const high = data.high;
+      document.getElementById("public-note").textContent =
+        high.pairs.length + " keys appear in this watch of " + high.subject + ". "
+        + "The answers below are the high-consequence reading of each key.";
+      const source = document.getElementById("public-source");
+      source.hidden = false;
+      const record = data.record || {};
+      source.innerHTML = "<dl>"
+        + row("Subject", high.subject)
+        + row("Source", data.watch.sourceUri)
+        + row("Where the request ended", record.finalUri || "—")
+        + row("Fetched", record.fetchedAt || "—")
+        + "</dl>";
+      document.getElementById("public-cases").innerHTML = high.pairs.map((pair, index) =>
+        card(pair.firstAbsentAfter ? "Key replaced" : "Key now published", high, data.decisionHigh, index)
+      ).join("");
+    }
+
     loadCase();
     loadLocal();
+    loadPublic();
   </script>
 </body>
 </html>

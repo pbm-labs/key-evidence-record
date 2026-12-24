@@ -60,7 +60,17 @@
     {
       "path": "level2/01-with-receipt.cose",
       "role": "Level 2 variant",
-      "sha256": "sha256:YTNVkc0JuaXGjr6HhesKG7_1MpjUOplqlDqlwtYUFTg"
+      "sha256": "sha256:Y5DScWct5lH-B8xWnj4Dcgc9iKiPFWe6X8DAZxVCPSE"
+    },
+    {
+      "path": "level2/checkpoint.cose",
+      "role": "other",
+      "sha256": "sha256:JYvdN19VOv3EmkDX6lBZ0UInrZVhJ0nrer18-YFLx88"
+    },
+    {
+      "path": "level2/checkpoint.payload.json",
+      "role": "other",
+      "sha256": "sha256:Sxvg5tMDevqp4HoHZmJlpkDwZNCJwMRM2F9tF7cqOcM"
     },
     {
       "path": "raw/directory-b.json",
@@ -400,7 +410,7 @@
     {
       "path": "witness-keys.json",
       "role": "other",
-      "sha256": "sha256:onZbwTVwyj5ZFV_lu6kARFwn9HJgNX5dw25Ah9TgSbs"
+      "sha256": "sha256:J__mNYCaj5czE9q3G3GVSNwVwp9FYumLYU03bdYPp44"
     }
   ]
 }

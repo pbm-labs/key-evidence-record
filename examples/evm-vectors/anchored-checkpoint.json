@@ -1,0 +1,19 @@
+{
+  "checkpointCose": "0oRYXKQBJwNwYXBwbGljYXRpb24vanNvbgRJZXZtLWxvZy0xD6IBeBtodHRwczovL3dpdG5lc3MuZXhhbXBsZS5vcmcCeBlodHRwczovL2FnZW50LmV4YW1wbGUuY29toFiQeyJoZWFkIjoic2hhMjU2OlNqb2hNYUdhME5NbTBQT3EwNVFXM2FQV3BFTjl4cElLSEwxaWQ3VXdmZG8iLCJpc3N1ZWRBdCI6IjIwMjYtMTItMDFUMDA6MDE6MDBaIiwic2l6ZSI6MSwid2l0bmVzcyI6Imh0dHBzOi8vd2l0bmVzcy5leGFtcGxlLm9yZyJ9WECBy-Hg5PogLWQbNeJF2fArepUV_hKt5dERHoSr8ev_69D-81Qy75O6vAJiWuZfpo_FUyJlgQ08t9QWSSibCHoJ",
+  "checkpointHash": "sha256:Fc6TTJAwbvdqBkhgResOLRXj7dhgk6swb_O61MbzCY4",
+  "checkpoint": {
+    "witness": "https://witness.example.org",
+    "head": "sha256:SjohMaGa0NMm0POq05QW3aPWpEN9xpIKHL1id7Uwfdo",
+    "size": 1,
+    "issuedAt": "2026-12-01T00:01:00Z"
+  },
+  "anchors": [
+    {
+      "type": "evm-receipt-proof",
+      "issuer": "local test chain 31337 (TEST)",
+      "anchoredAt": "2026-12-01T00:02:00Z",
+      "anchoredHash": "sha256:Fc6TTJAwbvdqBkhgResOLRXj7dhgk6swb_O61MbzCY4",
+      "proofHash": "sha256:ENUoEqWxI28RFbCJ0jBYUyuNFl_e5jU2xEzYEsREr94"
+    }
+  ]
+}

@@ -3,6 +3,8 @@ leads.md
 
 .DS_Store
 
-# Local witness keys and the bundle they produce
+# Local witness keys and the bundles they produce
 witness/private/
 examples/witness-local/
+examples/witness-public/
+examples/test-vectors/level2/.receipt-key

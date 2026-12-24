@@ -24,6 +24,7 @@ REPO = Path(__file__).resolve().parents[1]
 DEMO = Path(__file__).resolve().parent
 VECTORS = REPO / "examples" / "auctaine-vectors"
 LOCAL = REPO / "examples" / "witness-local"
+PUBLIC = REPO / "examples" / "witness-public"
 VERIFY = REPO / "verifier" / "verify.py"
 HOST = "127.0.0.1"
 PORT = 8765
@@ -113,6 +114,29 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json({"ok": False, "output": "Run python3 witness/observe.py or python3 witness/watch.py first."})
                 return
             self.send_json(run_verify(LOCAL))
+            return
+        if self.path == "/api/public":
+            if not (PUBLIC / "asof-high-consequence.json").exists():
+                self.send_json({"ready": False})
+                return
+            high = json.loads((PUBLIC / "asof-high-consequence.json").read_text())
+            watch = json.loads((PUBLIC / "watch" / "idp.payload.json").read_text())
+            present = None
+            for path in sorted((PUBLIC / "records").glob("*-present.payload.json")):
+                present = json.loads(path.read_text())
+            self.send_json({
+                "ready": True,
+                "high": high,
+                "watch": watch,
+                "record": present,
+                "decisionHigh": json.loads((PUBLIC / "decision-high-consequence.json").read_text()),
+            })
+            return
+        if self.path == "/api/public-verify":
+            if not (PUBLIC / "bundle.json").exists():
+                self.send_json({"ok": False, "output": "Run python3 witness/watch.py --issuer https://accounts.google.com first."})
+                return
+            self.send_json(run_verify(PUBLIC))
             return
         self.send_json({"error": "not found"}, 404)
 

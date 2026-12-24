@@ -21,6 +21,15 @@ python3 witness/watch.py --rotate
 
 `--every` is the pause between reads. The signed declaration stays `PT1M`. `--rotate` replaces the provider key before the next reads. Ctrl-C writes a final checkpoint and stops. A later start continues the same records, checkpoints and anchors.
 
+To watch a public issuer with the same adapter:
+
+```sh
+python3 witness/watch.py --issuer https://accounts.google.com --cycles 2 --every 2
+python3 verifier/verify.py examples/witness-public
+```
+
+That run reads the discovery document, then the `jwks_uri` it names. The witness keys are still the local test keys. The bundle stays in `examples/witness-public/`, which is not committed.
+
 The private keys are created on first run in `witness/private/`. That directory is not committed. The public halves are written into the bundle.
 
 A pass means the signed bytes, the hash chain, the raw responses, the anchors, and the recomputed `asOf` answers check out. It does not mean a production witness saw a real provider's key.

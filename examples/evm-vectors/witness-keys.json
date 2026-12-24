@@ -1,0 +1,21 @@
+{
+  "_note": "TEST KEYS ONLY. Public half of the evm vector witness.",
+  "witness": "https://witness.example.org",
+  "operator": "Example Witness Operator (TEST)",
+  "keys": [
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "evm-rec-1",
+      "use": "record-signing",
+      "x": "CqCCzDyYUoLAMAUcS0ifiYKY4mY0SD4yttlDsP6KEgQ"
+    },
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "evm-log-1",
+      "use": "log-signing",
+      "x": "-dpkmNhRSH_r-tva-VRuZ6ipAkXku_Dk_JXc8OJIVL8"
+    }
+  ]
+}

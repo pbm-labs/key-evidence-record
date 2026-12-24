@@ -1,0 +1,20 @@
+{
+  "version": "0.2",
+  "type": "observation",
+  "subject": "https://agent.example.com",
+  "recordedAt": "2026-12-01T00:00:07Z",
+  "prev": null,
+  "sourceUri": "https://agent.example.com/.well-known/keys.json",
+  "fetchedAt": "2026-12-01T00:00:05Z",
+  "status": "present",
+  "adapter": {
+    "name": "example-jwks",
+    "version": "1.0.0"
+  },
+  "watchDeclarationHash": "sha256:g_2ycgJBoRTdfPwPf9YEioEJ0e813HbAuAViq0iryjQ",
+  "keyFingerprint": "sha256:3hM2g0xQv9URf6lrVq54KJ48sLOTezxWg6mZNPL2YJk",
+  "documentHash": "sha256:A9DH60Mhnnt8cnCO9969R-JQEZa3_ukof1kHWSJvL3Y",
+  "finalUri": "https://agent.example.com/.well-known/keys.json",
+  "httpStatus": 200,
+  "tlsCertFingerprint": "sha256:SKJuQIRXtu8cWhxQp_iRtNyFngGYo6wF7K6SrOoFMF8"
+}

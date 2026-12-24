@@ -1,0 +1,48 @@
+{
+  "profileVersion": "0.2-draft",
+  "name": "evm-anchor-example",
+  "description": "Neutral example that accepts an evm-receipt-proof. TEST ONLY.",
+  "kerVersion": "0.2",
+  "subjectForms": [
+    "https-origin"
+  ],
+  "facts": [
+    "observation"
+  ],
+  "requiredObservationFields": [
+    "adapter",
+    "finalUri",
+    "httpStatus",
+    "tlsCertFingerprint",
+    "watchDeclarationHash"
+  ],
+  "sourceFormats": [
+    {
+      "format": "jwks",
+      "adapters": [
+        "example-jwks"
+      ]
+    }
+  ],
+  "anchorTypes": [
+    "evm-receipt-proof"
+  ],
+  "maxDeclaredInterval": "PT6H",
+  "axes": {
+    "time": {
+      "minAnchors": 1
+    },
+    "authorization": {
+      "acceptedModes": [
+        "observed-only"
+      ],
+      "allowNone": true
+    }
+  },
+  "decisionClasses": [
+    {
+      "name": "routine",
+      "maxObservationAge": "PT24H"
+    }
+  ]
+}

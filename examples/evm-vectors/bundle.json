@@ -1,0 +1,62 @@
+{
+  "_note": "Non-normative bundle layout for the evm-receipt-proof vector. Locations under https://evidence.example.com/evm/records/NN map to records/NN-*.cose.",
+  "witnessKeySet": "witness-keys.json",
+  "profile": "profile.json",
+  "checkpoints": [
+    "anchored-checkpoint.json"
+  ],
+  "files": [
+    {
+      "path": "anchored-checkpoint.json",
+      "sha256": "sha256:h-kJHttna3S1zCqhLWOGTQ4BWxMm8BIHr7va1sXZm5g"
+    },
+    {
+      "path": "anchors/checkpoint-evm-receipt-proof.cbor",
+      "sha256": "sha256:ENUoEqWxI28RFbCJ0jBYUyuNFl_e5jU2xEzYEsREr94"
+    },
+    {
+      "path": "checkpoint.cose",
+      "sha256": "sha256:Fc6TTJAwbvdqBkhgResOLRXj7dhgk6swb_O61MbzCY4"
+    },
+    {
+      "path": "checkpoint.payload.json",
+      "sha256": "sha256:_Ap-zpY97qHMNuCSTLDAVmLHM8VvJJ3-GIKir4IHu9c"
+    },
+    {
+      "path": "profile.json",
+      "sha256": "sha256:wDwE8OtS7X-NpNz3ZQCVW1cCJ020mBZtKyX8n17WIX4"
+    },
+    {
+      "path": "raw/jwks.json",
+      "sha256": "sha256:A9DH60Mhnnt8cnCO9969R-JQEZa3_ukof1kHWSJvL3Y"
+    },
+    {
+      "path": "raw/tls-leaf.der",
+      "sha256": "sha256:SKJuQIRXtu8cWhxQp_iRtNyFngGYo6wF7K6SrOoFMF8"
+    },
+    {
+      "path": "records/01-present.cose",
+      "sha256": "sha256:SjohMaGa0NMm0POq05QW3aPWpEN9xpIKHL1id7Uwfdo"
+    },
+    {
+      "path": "records/01-present.payload.json",
+      "sha256": "sha256:H5M-LF4aBNlfwHvVGXIhTWAILwkDglVIROeq-afZEw8"
+    },
+    {
+      "path": "trust/evm-block-hash",
+      "sha256": "sha256:ZWeTSqRpYQmHHcTx9BikmV_MLd5ldIc5WSsoKRjHWb4"
+    },
+    {
+      "path": "watch/idp.cose",
+      "sha256": "sha256:g_2ycgJBoRTdfPwPf9YEioEJ0e813HbAuAViq0iryjQ"
+    },
+    {
+      "path": "watch/idp.payload.json",
+      "sha256": "sha256:eBMUMY4g8awvbmU6iHk2K_3gmWupB7oW-WbYNFtW9Ek"
+    },
+    {
+      "path": "witness-keys.json",
+      "sha256": "sha256:QEEtxRPmZPHJ9sRJd6cAahkfRFc5P-8Geau0lmfHSPY"
+    }
+  ]
+}

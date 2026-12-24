@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Key Evidence Record</title>
+  <style>
+    :root {
+      --ink: #1c1915;
+      --muted: #5c564c;
+      --line: #ddd6c8;
+      --paper: #f7f4ee;
+      --card: #fffdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 18px/1.55 "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    main { max-width: 760px; margin: 0 auto; padding: 40px 20px 72px; }
+    h1 { font-size: 2.3rem; font-weight: 600; margin: 0 0 12px; }
+    h2 { font-size: 1.2rem; margin: 32px 0 8px; }
+    p { margin: 0 0 14px; }
+    .muted { color: var(--muted); }
+    article {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 16px 18px;
+      margin: 16px 0;
+    }
+    a { color: inherit; }
+    code { font: 0.92em ui-monospace, Menlo, monospace; }
+    ul { margin: 0 0 14px; padding-left: 1.2em; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="muted">PBM Labs LLC · draft v0.2 · for review</p>
+    <h1>Key Evidence Record</h1>
+    <p>A signed record of which key an independent witness observed at a source, and when. Anyone with the bundle can check that record later, without calling the witness.</p>
+    <p>The record proves independent observation at a time. It does not prove that the key's holder authorized the key.</p>
+
+    <h2>What a citation is</h2>
+    <article>
+      <p>A decision, a verdict, or an audit note can name a record by its hash and a location. The location does not have to be trusted. The hash does the checking: fetch the bytes, hash them, and compare.</p>
+      <p class="muted">Production citations wait for v1. This draft is for review. Fields can change.</p>
+    </article>
+
+    <h2>What a verifier checks</h2>
+    <ul>
+      <li>The record is a canonical signed statement from a key in the witness key set</li>
+      <li>The hash chain, or at Level 2 the Merkle inclusion receipt, covers the record</li>
+      <li>An observation's document hash matches the raw response</li>
+      <li>A checkpoint anchor checks against a root the verifier already chose to trust</li>
+      <li>A stored <code>asOf</code> answer matches the answer recomputed from the records</li>
+    </ul>
+    <p>A check the verifier cannot make is reported as not checked. It is never treated as valid.</p>
+
+    <h2>Try the bytes</h2>
+    <article>
+      <p>The specification, the schemas, the test vectors and the offline verifier are in the repository:</p>
+      <p><a href="https://github.com/pbm-labs/key-evidence-record">github.com/pbm-labs/key-evidence-record</a></p>
+      <p><code>python3 verifier/verify.py</code></p>
+      <p class="muted">The keys in the examples are test keys. A pass means those bytes check out. It does not mean a real witness saw a real key.</p>
+    </article>
+
+    <h2>Status</h2>
+    <p>Draft v0.2, for review. v0 and v0.1 stay at their tags. Comments are welcome as issues or as inline comments on the specification.</p>
+    <p class="muted">Editor: Pablo Buitrago, PBM Labs LLC. Licensed under CC BY 4.0.</p>
+  </main>
+</body>
+</html>

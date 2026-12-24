@@ -58,7 +58,7 @@ A record can carry several receipts, one per transparency service. An outside pa
 **Conformance levels.** Both levels use the same payload, so a record issued at Level 1 can be registered with a transparency service later without being reissued.
 
 - **Level 1:** records hash-chained to each other (each one carries the hash of the previous in the `prev` field, as defined under [Hashes and identifiers](#hashes-and-identifiers)), with signed checkpoints, meaning chain heads, anchored at intervals. A record is timestamped by the first anchored checkpoint that covers it. No transparency log is needed.
-- **Level 2:** Level 1 plus a Merkle log and SCITT receipts from a transparency service, run by the witness or by a third party. Inclusion proofs become logarithmic instead of walking the chain.
+- **Level 2:** Level 1 plus a Merkle log and SCITT receipts from a transparency service, run by the witness or by a third party. Inclusion proofs become logarithmic instead of walking the chain. The Merkle leaf is the Level 1 record bytes, with the unprotected header empty. The receipt is an RFC 9942 inclusion receipt (`RFC9162_SHA256`) with a detached payload. The Level 2 checkpoint `head` is that Merkle root, written as a `sha256:` hash.
 
 ## Subject
 
@@ -171,7 +171,7 @@ A type defines how its proof is carried and which root it depends on. Strict off
 
 A `countersign-set` proof is a CBOR array of byte strings, in the canonical encoding of RFC 8949 section 4.2.1. Each byte string is one `COSE_Sign1` (tag 18), with an empty unprotected header. Its payload is the ASCII bytes of the `checkpointHash` the anchor covers, written as the hash string itself, for example `sha256:…`. The protected header carries the cosigner's `kid`. The cosigners in the set are distinct, and a verifier accepts the anchor when at least M of them verify against the cosigner key sets it already trusts. `proofHash` is the hash of those CBOR bytes. The test vectors carry this encoding.
 
-An `evm-receipt-proof` is a CBOR map in that same canonical encoding. Integer keys: `1` chain id, `2` block hash (32 bytes), `3` block header (RLP), `4` transaction (the raw signed transaction), `5` receipt (RLP), `6` receipt proof (an array of Merkle proof nodes, each a byte string), `7` receipts root (32 bytes). `proofHash` is the hash of those CBOR bytes. A verifier that does not already trust the block hash, or that cannot check the Merkle proof, reports the anchor as not checked, never as valid. There is no test vector for this type yet.
+An `evm-receipt-proof` is a CBOR map in that same canonical encoding. Integer keys: `1` chain id, `2` block hash (32 bytes), `3` block header (RLP), `4` transaction (the raw signed transaction), `5` receipt (RLP), `6` receipt proof (an array of Merkle proof nodes, each a byte string), `7` receipts root (32 bytes). `proofHash` is the hash of those CBOR bytes. The transaction data carries the ASCII `checkpointHash` the anchor covers. A verifier that does not already trust the block hash, or that cannot check the Merkle proof, reports the anchor as not checked, never as valid. A test vector is in [`examples/evm-vectors/`](examples/evm-vectors/).
 
 A Timestamp fact keeps its own `timestampType` values from v0. They correspond to anchor types as follows: timestamp authority and qualified electronic time stamp (eIDAS) to `tsa-token`; checkpoint cosigner to `countersign-set`; public chain to a chain proof such as `evm-receipt-proof`; separate archive has no anchor type yet.
 
@@ -307,7 +307,7 @@ A profile narrows this spec; it never changes a field's meaning or adds a status
 
 1. **Level 2 log.** A witness-run Merkle log (RFC 9162) that issues COSE receipts and anchors its tree head, versus submitting records to a third-party SCITT transparency service. Level 1 does not depend on it. Some anchor backends give ordering and a running hash but not Merkle inclusion proofs.
 2. **Payload media type and field names.** They are defined in this spec, in canonical JSON (RFC 8785), and need to be published after review, as an Internet-Draft or a repository spec.
-3. **Anchor proof packaging.** The `countersign-set` and `evm-receipt-proof` encodings are specified under [Anchors](#anchors). Which further types to describe remains open. There is no `evm-receipt-proof` test vector yet.
+3. **Anchor proof packaging.** The `countersign-set` and `evm-receipt-proof` encodings are specified under [Anchors](#anchors). Which further types to describe remains open.
 4. **What the log holds.** Hashes and anchors only, or full records. The client keeps the raw response. In watch mode the client names the evidence store when it creates the watch, and the store is pluggable like the anchor backend. What happens when no store is named is open.
 5. **Client-supplied facts.** Whether the witness accepts Rotation proofs and Loss declarations the client already holds, marked `supplied`.
 6. **Subject bindings across formats.** How a witness records an observed binding between two forms of the same identity (for example an agent URI and a DID).

@@ -1,0 +1,7 @@
+{
+  "version": "0.2",
+  "sourceUri": "https://agent.example.com/.well-known/keys.json",
+  "subject": "https://agent.example.com",
+  "declaredInterval": "PT6H",
+  "startedAt": "2026-12-01T00:00:00Z"
+}
