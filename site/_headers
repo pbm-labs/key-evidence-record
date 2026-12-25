@@ -1,0 +1,24 @@
+/records/*
+  Content-Type: application/cose
+  Access-Control-Allow-Origin: *
+
+/records/*.json
+  ! Content-Type
+  Content-Type: application/json
+
+/did/records/*
+  Content-Type: application/cose
+  Access-Control-Allow-Origin: *
+
+/did/records/*.json
+  ! Content-Type
+  Content-Type: application/json
+
+/snapshot.json
+  Access-Control-Allow-Origin: *
+
+/asof-*.json
+  Access-Control-Allow-Origin: *
+
+/did/asof-*.json
+  Access-Control-Allow-Origin: *

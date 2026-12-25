@@ -1,7 +1,8 @@
 """A Level 1 watch that can start, resume, and keep appending records.
 
 Test keys only. The local bundle is examples/witness-local/. A public
-issuer writes examples/witness-public/.
+issuer writes examples/witness-public/. A did:web watch writes
+examples/witness-did/.
 """
 
 from __future__ import annotations
@@ -16,20 +17,27 @@ from urllib.parse import urljoin, urlparse
 import cbor2
 
 from common import (
-    ADAPTER, OPERATOR, PRIVATE, REPO, WITNESS, b64, load_private, new_ed25519,
-    now, sign_cose, verify, write,
+    ADAPTER, DID_ADAPTER, OPERATOR, PRIVATE, REPO, WITNESS, b64, load_private,
+    new_ed25519, now, sign_cose, verify, write,
 )
 from anchor import (
     copy_tsa_trust, countersign, ensure_cosigners, public_cosigners, stamp,
 )
 from idp import CERT, ISSUER
+from level2 import write_level2
 import asof
 
 DEFAULT_OUT = REPO / "examples" / "witness-local"
 PUBLIC_OUT = REPO / "examples" / "witness-public"
+DID_OUT = REPO / "examples" / "witness-did"
 PUBLIC_ISSUER = "https://accounts.google.com"
+PUBLIC_DID_ORIGIN = "https://identity.account.gov.uk"
 PROFILE = REPO / "examples" / "auctaine-sign-in-audit.json"
-PREFIX = "https://witness.local/records/"
+DID_PROFILE = REPO / "examples" / "did-web-observation.json"
+DEFAULT_BASE = "http://127.0.0.1:8770"
+PREFIX = DEFAULT_BASE + "/records/"
+OIDC = "auctaine-oidc-keys"
+DID_WEB = "did-web"
 
 
 def is_local_issuer(issuer):
@@ -107,7 +115,13 @@ def fetch(url, local=False):
             parsed.hostname, parsed.port or 443, context=context, timeout=20,
         )
         try:
-            conn.request("GET", path, headers={"Accept": "application/json", "Host": parsed.hostname})
+            conn.request(
+                "GET", path,
+                headers={
+                    "Accept": "application/json, application/did+json, */*",
+                    "Host": parsed.hostname,
+                },
+            )
             if conn.sock is not None:
                 leaf = conn.sock.getpeercert(binary_form=True)
             response = conn.getresponse()
@@ -142,15 +156,50 @@ def fingerprints_of(body):
     return prints
 
 
+def did_fingerprints_of(body):
+    doc = json.loads(body)
+    prints = []
+    methods = []
+    for field in ("verificationMethod", "assertionMethod", "authentication"):
+        for item in doc.get(field) or []:
+            if isinstance(item, dict):
+                methods.append(item)
+    for method in methods:
+        key = method.get("publicKeyJwk")
+        if not isinstance(key, dict):
+            continue
+        value = verify.thumbprint(key)
+        if value and value not in prints:
+            prints.append(value)
+    return prints
+
+
+def did_web_parts(origin):
+    parsed = urlparse(origin if "://" in origin else "https://" + origin)
+    host = parsed.hostname
+    port = parsed.port
+    if port:
+        ident = "did:web:%s%%3A%d" % (host, port)
+        source = "https://%s:%d/.well-known/did.json" % (host, port)
+    else:
+        ident = "did:web:" + host
+        source = "https://%s/.well-known/did.json" % host
+    return ident, source, parsed.geturl().rstrip("/") if parsed.scheme else origin.rstrip("/")
+
+
 def decode_payload(raw):
     return json.loads(cbor2.loads(raw).value[2])
 
 
 class Watch:
-    def __init__(self, out, issuer=None):
+    def __init__(self, out, issuer=None, prefix=None, adapter=None):
         self.out = Path(out)
+        self.adapter_name = adapter or OIDC
         self.issuer = (issuer or ISSUER).rstrip("/")
         self.local = is_local_issuer(self.issuer)
+        self.prefix = prefix or PREFIX
+        if not self.prefix.endswith("/"):
+            self.prefix += "/"
         self.stored, self.private = load_or_create_keys()
         self.cosigner_store, self.cosigner_keys = ensure_cosigners()
         self.records = []
@@ -162,18 +211,28 @@ class Watch:
         self.watch_hash = None
         self.source = None
         self.subject = None
+        self.profile_path = DID_PROFILE if self.adapter_name == DID_WEB else PROFILE
+        self.adapter = DID_ADAPTER if self.adapter_name == DID_WEB else ADAPTER
+
+    def raw_name(self):
+        return "did-%03d.json" if self.adapter_name == DID_WEB else "jwks-%03d.json"
 
     def fresh(self):
         if self.out.exists():
             shutil.rmtree(self.out)
         self.out.mkdir(parents=True)
-        discovery = fetch(self.issuer + "/.well-known/openid-configuration", self.local)
-        write(self.out / "raw" / "discovery.json", discovery["body"])
-        doc = json.loads(discovery["body"])
-        self.source = doc["jwks_uri"]
-        self.subject = doc["issuer"]
-        self.issuer = self.subject.rstrip("/")
-        self.local = is_local_issuer(self.issuer)
+        if self.adapter_name == DID_WEB:
+            self.subject, self.source, origin = did_web_parts(self.issuer)
+            self.issuer = origin
+            self.local = is_local_issuer(self.source)
+        else:
+            discovery = fetch(self.issuer + "/.well-known/openid-configuration", self.local)
+            write(self.out / "raw" / "discovery.json", discovery["body"])
+            doc = json.loads(discovery["body"])
+            self.source = doc["jwks_uri"]
+            self.subject = doc["issuer"]
+            self.issuer = self.subject.rstrip("/")
+            self.local = is_local_issuer(self.issuer)
         self.watch = {
             "version": "0.2",
             "sourceUri": self.source,
@@ -185,9 +244,12 @@ class Watch:
         self.watch_hash = verify.sha256_hash(watch_raw)
         write(self.out / "watch" / "idp.cose", watch_raw)
         write(self.out / "watch" / "idp.payload.json", self.watch)
+        write(self.out / "watch" / "adapter.json", {"name": self.adapter_name})
         write(self.out / "witness-keys.json", public_key_set(self.stored))
         write(self.out / "trust" / "cosigners.json", public_cosigners(self.cosigner_store))
         copy_tsa_trust(self.out / "trust")
+        profile = json.loads(self.profile_path.read_text())
+        write(self.out / "profile.json", profile)
         self.write_readme()
 
     def resume(self):
@@ -199,8 +261,18 @@ class Watch:
         self.watch_hash = verify.sha256_hash(watch_raw)
         self.source = self.watch["sourceUri"]
         self.subject = self.watch["subject"]
-        self.issuer = self.subject.rstrip("/")
-        self.local = is_local_issuer(self.issuer)
+        adapter_path = self.out / "watch" / "adapter.json"
+        if adapter_path.exists():
+            self.adapter_name = json.loads(adapter_path.read_text()).get("name") or self.adapter_name
+        elif str(self.source).endswith("/did.json") or str(self.subject).startswith("did:"):
+            self.adapter_name = DID_WEB
+        self.adapter = DID_ADAPTER if self.adapter_name == DID_WEB else ADAPTER
+        self.profile_path = DID_PROFILE if self.adapter_name == DID_WEB else PROFILE
+        if self.adapter_name == DID_WEB:
+            self.issuer = self.source.split("/.well-known/")[0]
+        else:
+            self.issuer = self.subject.rstrip("/")
+        self.local = is_local_issuer(self.issuer) or is_local_issuer(self.source)
         for path in sorted((self.out / "records").glob("*.cose")):
             raw = path.read_bytes()
             payload = decode_payload(raw)
@@ -213,8 +285,28 @@ class Watch:
             self.prev = self.records[-1]["hash"]
         raw_dir = self.out / "raw"
         if raw_dir.is_dir():
-            self.read_index = len(list(raw_dir.glob("jwks-*.json")))
-        self.checkpoint_index = len(list(self.out.glob("anchored-checkpoint-*.json")))
+            pattern = "did-*.json" if self.adapter_name == DID_WEB else "jwks-*.json"
+            self.read_index = len(list(raw_dir.glob(pattern)))
+        self.checkpoint_index = self.latest_checkpoint_index()
+        copy_tsa_trust(self.out / "trust")
+        if not (self.out / "profile.json").exists():
+            write(self.out / "profile.json", json.loads(self.profile_path.read_text()))
+        if (self.out / "bundle.json").exists():
+            self.write_manifest()
+
+    def latest_checkpoint_index(self):
+        found = 0
+        for path in self.out.glob("anchored-checkpoint-*.json"):
+            found = max(found, int(path.stem.rsplit("-", 1)[-1]))
+        anchors = self.out / "anchors"
+        if anchors.is_dir():
+            for path in anchors.glob("record-timestamp-*.tsr"):
+                found = max(found, int(path.stem.rsplit("-", 1)[-1]))
+            for path in anchors.glob("checkpoint-*-tsa-token.tsr"):
+                found = max(found, int(path.name.split("-")[1]))
+            for path in anchors.glob("checkpoint-*-countersign.cbor"):
+                found = max(found, int(path.name.split("-")[1]))
+        return found
 
     def add_record(self, payload, kind):
         payload = dict(payload)
@@ -229,6 +321,11 @@ class Watch:
         self.records.append(item)
         self.prev = digest
         return item
+
+    def fingerprints(self, body):
+        if self.adapter_name == DID_WEB:
+            return did_fingerprints_of(body)
+        return fingerprints_of(body)
 
     def observe_once(self):
         self.read_index += 1
@@ -247,10 +344,10 @@ class Watch:
                 "reason": "other",
                 "reasonDetail": str(exc) or exc.__class__.__name__,
                 "watchDeclarationHash": self.watch_hash,
-                "adapter": ADAPTER,
+                "adapter": self.adapter,
             }, "unavailable")
             return
-        write(self.out / "raw" / ("jwks-%03d.json" % self.read_index), fetched["body"])
+        write(self.out / "raw" / (self.raw_name() % self.read_index), fetched["body"])
         if fetched.get("leaf"):
             write(self.out / "raw" / ("tls-leaf-%03d.der" % self.read_index), fetched["leaf"])
         document_hash = verify.sha256_hash(fetched["body"])
@@ -258,7 +355,7 @@ class Watch:
         present = []
         if fetched["httpStatus"] == 200:
             try:
-                present = fingerprints_of(fetched["body"])
+                present = self.fingerprints(fetched["body"])
             except ValueError:
                 present = []
         recorded = now()
@@ -273,7 +370,7 @@ class Watch:
                 "status": "unavailable",
                 "reason": "http-error" if fetched["httpStatus"] != 200 else "other",
                 "watchDeclarationHash": self.watch_hash,
-                "adapter": ADAPTER,
+                "adapter": self.adapter,
                 "finalUri": fetched["finalUri"],
                 "httpStatus": fetched["httpStatus"],
             }
@@ -298,7 +395,7 @@ class Watch:
                 "keyFingerprintKind": "jwk-thumbprint",
                 "documentHash": document_hash,
                 "watchDeclarationHash": self.watch_hash,
-                "adapter": ADAPTER,
+                "adapter": self.adapter,
                 "finalUri": fetched["finalUri"],
                 "httpStatus": fetched["httpStatus"],
             }
@@ -316,11 +413,13 @@ class Watch:
                 break
         if last_observation is None:
             last_observation = self.records[-1]
-        self.checkpoint_index += 1
+        self.checkpoint_index = self.latest_checkpoint_index() + 1
         token_name = "record-timestamp-%d.tsr" % self.checkpoint_index
         token_path = self.out / "anchors" / token_name
         token_path.parent.mkdir(parents=True, exist_ok=True)
-        token = stamp(last_observation["raw"], token_path)
+        if token_path.exists():
+            raise RuntimeError("refusing to overwrite " + token_name)
+        token, tsa_issuer = stamp(last_observation["raw"], token_path)
         stamped_at = now()
         self.add_record({
             "version": "0.2",
@@ -328,7 +427,7 @@ class Watch:
             "subject": self.subject,
             "recordedAt": stamped_at,
             "timestampType": "timestamp-authority",
-            "issuer": "KER local TSA TEST ONLY",
+            "issuer": tsa_issuer,
             "timestampedAt": stamped_at,
             "timestampedHash": last_observation["hash"],
             "receiptHash": verify.sha256_hash(token),
@@ -347,7 +446,7 @@ class Watch:
         countersign_name = "checkpoint-%d-countersign.cbor" % self.checkpoint_index
         write(self.out / "anchors" / countersign_name, countersign_bytes)
         tsa_name = "checkpoint-%d-tsa-token.tsr" % self.checkpoint_index
-        checkpoint_token = stamp(checkpoint_raw, self.out / "anchors" / tsa_name)
+        checkpoint_token, checkpoint_issuer = stamp(checkpoint_raw, self.out / "anchors" / tsa_name)
         anchored_at = now()
         anchored = {
             "checkpointCose": b64(checkpoint_raw),
@@ -356,7 +455,7 @@ class Watch:
             "anchors": [
                 {
                     "type": "tsa-token",
-                    "issuer": "KER local TSA TEST ONLY",
+                    "issuer": checkpoint_issuer,
                     "anchoredAt": anchored_at,
                     "anchoredHash": checkpoint_hash,
                     "proofHash": verify.sha256_hash(checkpoint_token),
@@ -371,11 +470,10 @@ class Watch:
             ],
         }
         write(self.out / ("anchored-checkpoint-%d.json" % self.checkpoint_index), anchored)
-        # Keep the unnumbered names pointing at the latest checkpoint, for readers
-        # that look for a single current head.
         write(self.out / "checkpoint.cose", checkpoint_raw)
         write(self.out / "checkpoint.payload.json", checkpoint)
         write(self.out / "anchored-checkpoint.json", anchored)
+        write_level2(self.out, self.records, self.private["local-log-1"])
         self.write_answers()
         self.write_manifest()
 
@@ -387,7 +485,7 @@ class Watch:
         return found
 
     def write_answers(self):
-        profile = json.loads(PROFILE.read_text())
+        profile = json.loads(self.profile_path.read_text())
         profile_hash = verify.sha256_hash(verify.jcs(profile).encode())
         watches = {self.watch_hash: self.watch}
         decided = self.records[-1]["payload"]["recordedAt"]
@@ -404,7 +502,7 @@ class Watch:
         ):
             answer = asof.recompute(
                 self.records, watches, self.checkpoint_summaries(), profile, decided,
-                decision_class, PREFIX, self.subject, profile_hash,
+                decision_class, self.prefix, self.subject, profile_hash,
             )
             write(self.out / name, answer)
         for name, decision_class in (
@@ -421,7 +519,7 @@ class Watch:
                 "evidence": {
                     "citation": {
                         "recordHash": cited["hash"],
-                        "location": PREFIX + record_id(cited["path"].name),
+                        "location": self.prefix + record_id(cited["path"].name),
                     },
                     "profile": profile["name"],
                     "profileHash": profile_hash,
@@ -429,14 +527,22 @@ class Watch:
             })
 
     def write_readme(self):
-        if self.local:
+        if self.adapter_name == DID_WEB:
+            produced = "`python3 witness/watch.py --adapter did-web --issuer %s`" % self.issuer
+            source = (
+                "The witness reads the did:web document at `%s`. `sourceUri` is that "
+                "document, and `subject` is `%s`."
+                % (self.source, self.subject)
+            )
+            verify_path = self.out.relative_to(REPO) if REPO in self.out.parents or self.out == REPO else self.out
+        elif self.local:
             produced = "`python3 witness/observe.py` or `python3 witness/watch.py`"
             source = (
                 "The witness reads a local example identity provider the way the "
                 "Auctaine sign-in audit profile asks: discovery document, then the "
                 "`jwks_uri`, with `finalUri` after the redirect."
             )
-            verify = "examples/witness-local"
+            verify_path = "examples/witness-local"
         else:
             produced = "`python3 witness/watch.py --issuer %s`" % self.issuer
             source = (
@@ -445,15 +551,16 @@ class Watch:
                 "is that `jwks_uri`, and `finalUri` is where the request ended."
                 % self.issuer
             )
-            verify = "examples/witness-public"
+            verify_path = "examples/witness-public"
         write(self.out / "README.md", (
             "# Witness bundle\n\n"
             "TEST KEYS ONLY. Produced by %s.\n\n"
             "%s The watch is `PT1M`. A later run of `watch.py` resumes this chain "
-            "instead of starting over. Each checkpoint carries a test TSA token "
-            "and a countersign set of 2 of 3.\n\n"
+            "instead of starting over. Each checkpoint carries a TSA token "
+            "and a countersign set of 2 of 3. After each checkpoint the watch "
+            "writes Level 2 inclusion receipts.\n\n"
             "```sh\npython3 verifier/verify.py %s\n```\n"
-            % (produced, source, verify)
+            % (produced, source, verify_path)
         ))
 
     def write_manifest(self):
@@ -473,6 +580,8 @@ class Watch:
                 role = "raw response or proof"
             elif relative.startswith("trust/"):
                 role = "trust root (the verifier must already trust it)"
+            elif relative.startswith("level2/"):
+                role = "level 2 receipt or checkpoint"
             files.append({
                 "path": relative,
                 "role": role,
@@ -481,10 +590,14 @@ class Watch:
         checkpoints = [
             path.name for path in sorted(self.out.glob("anchored-checkpoint-*.json"))
         ]
+        profile_rel = "profile.json" if (self.out / "profile.json").exists() else (
+            "../did-web-observation.json" if self.adapter_name == DID_WEB
+            else "../auctaine-sign-in-audit.json"
+        )
         write(self.out / "bundle.json", {
-            "_note": "Non-normative bundle layout for the local witness. Locations under https://witness.local/records/NNN map to records/NNN-*.cose.",
+            "_note": "Non-normative bundle layout for the local witness. Locations under %sNNN map to records/NNN-*.cose." % self.prefix,
             "witnessKeySet": "witness-keys.json",
-            "profile": "../auctaine-sign-in-audit.json",
+            "profile": profile_rel,
             "checkpoints": checkpoints,
             "files": files,
         })

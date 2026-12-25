@@ -1,23 +1,31 @@
-"""Test anchors for the local witness: a TSA token and a countersign set.
+"""Anchors for the local witness: a TSA token and a countersign set.
 
-TEST KEYS ONLY. The TSA and the cosigners are generated on this machine.
-They stand in for the outside archive Bill's design keeps apart from the
-service that signs the records.
+TEST KEYS ONLY for the witness and the cosigners. Checkpoints are stamped
+by DigiCert's public RFC 3161 service when that service answers. The local
+TSA is the fallback, and it stays in the trust files so earlier tokens
+still verify.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import tempfile
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 import cbor2
 
-from common import PRIVATE, b64, now, sign_countersign, write
+from common import HERE, PRIVATE, b64, now, sign_countersign, write
 
 TSA_DIR = PRIVATE / "tsa"
 COSIGN_PATH = PRIVATE / "cosigners.json"
+PUBLIC_TSA = "http://timestamp.digicert.com"
+PUBLIC_TSA_ROOT = HERE / "trust" / "digicert-g4.pem"
+LOCAL_TSA_ISSUER = "KER local TSA TEST ONLY"
+PUBLIC_TSA_ISSUER = "DigiCert"
 
 
 def ensure_tsa():
@@ -61,15 +69,19 @@ def ensure_tsa():
     )
 
 
-def stamp(data, out_path):
+def _query(digest, path):
+    subprocess.run(
+        ["openssl", "ts", "-query", "-digest", digest, "-sha256", "-cert", "-out", str(path)],
+        check=True, capture_output=True,
+    )
+
+
+def stamp_local(data, out_path):
     ensure_tsa()
-    digest = __import__("hashlib").sha256(data).hexdigest()
+    digest = hashlib.sha256(data).hexdigest()
     with tempfile.TemporaryDirectory() as tmp:
         query = Path(tmp) / "query.tsq"
-        subprocess.run(
-            ["openssl", "ts", "-query", "-digest", digest, "-sha256", "-cert", "-out", str(query)],
-            check=True, capture_output=True,
-        )
+        _query(digest, query)
         subprocess.run(
             [
                 "openssl", "ts", "-reply",
@@ -82,6 +94,43 @@ def stamp(data, out_path):
             check=True, capture_output=True,
         )
     return out_path.read_bytes()
+
+
+def stamp_public(data, out_path):
+    digest = hashlib.sha256(data).hexdigest()
+    with tempfile.TemporaryDirectory() as tmp:
+        query = Path(tmp) / "query.tsq"
+        _query(digest, query)
+        request = urllib.request.Request(
+            PUBLIC_TSA,
+            data=query.read_bytes(),
+            headers={"Content-Type": "application/timestamp-query"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=20) as response:
+            body = response.read()
+    if not body:
+        raise RuntimeError("public TSA returned an empty reply")
+    out_path.write_bytes(body)
+    granted = subprocess.run(
+        ["openssl", "ts", "-reply", "-in", str(out_path), "-text"],
+        capture_output=True, text=True,
+    )
+    if granted.returncode != 0 or "Status: Granted" not in granted.stdout:
+        raise RuntimeError("public TSA did not grant the stamp")
+    return body
+
+
+def stamp(data, out_path):
+    """Stamp with the public TSA. Fall back to the local test TSA."""
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        token = stamp_public(data, out_path)
+        return token, PUBLIC_TSA_ISSUER
+    except (OSError, RuntimeError, urllib.error.URLError, subprocess.CalledProcessError):
+        token = stamp_local(data, out_path)
+        return token, LOCAL_TSA_ISSUER
 
 
 def ensure_cosigners():
@@ -132,5 +181,8 @@ def countersign(checkpoint_hash, keys, kids=("cosigner-1", "cosigner-2")):
 def copy_tsa_trust(bundle_trust):
     ensure_tsa()
     bundle_trust.mkdir(parents=True, exist_ok=True)
-    write(bundle_trust / "tsa-root.pem", (TSA_DIR / "root.pem").read_bytes())
+    roots = (TSA_DIR / "root.pem").read_bytes()
+    if PUBLIC_TSA_ROOT.exists():
+        roots += b"\n" + PUBLIC_TSA_ROOT.read_bytes()
+    write(bundle_trust / "tsa-root.pem", roots)
     write(bundle_trust / "tsa.pem", (TSA_DIR / "tsa.pem").read_bytes())

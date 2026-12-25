@@ -107,6 +107,22 @@ class Handler(BaseHTTPRequestHandler):
             state = load_state()
             self.send_json({"keys": [state["jwk"]]})
             return
+        if self.path == "/.well-known/did.json":
+            state = load_state()
+            ident = "did:web:127.0.0.1%%3A%d" % PORT
+            kid = ident + "#" + state["kid"]
+            self.send_json({
+                "@context": ["https://www.w3.org/ns/did/v1"],
+                "id": ident,
+                "verificationMethod": [{
+                    "id": kid,
+                    "type": "JsonWebKey",
+                    "controller": ident,
+                    "publicKeyJwk": state["jwk"],
+                }],
+                "assertionMethod": [kid],
+            })
+            return
         self.send_json({"error": "not found"}, 404)
 
 

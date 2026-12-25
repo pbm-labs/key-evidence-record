@@ -57,7 +57,7 @@ python3 witness/observe.py
 python3 verifier/verify.py examples/witness-local
 ```
 
-The local witness watches an example identity provider and signs what it saw with test keys. The private keys stay in `witness/private/`, which is not committed. The checkpoint carries a test TSA token and a countersign set. `python3 witness/watch.py` keeps reading on the declared cadence and, on a later start, continues the same chain. `python3 witness/watch.py --issuer https://accounts.google.com` does the same against a public issuer, and writes `examples/witness-public/`.
+The local witness watches an example identity provider and signs what it saw with test keys. The private keys stay in `witness/private/`, which is not committed. The checkpoint carries a TSA token and a countersign set. The TSA token comes from DigiCert when that public service answers, and from the local test authority otherwise. `python3 witness/watch.py` keeps reading on the declared cadence and, on a later start, continues the same chain. `python3 witness/watch.py --issuer https://accounts.google.com` does the same against a public issuer, and writes `examples/witness-public/`. `python3 witness/watch.py --adapter did-web` reads a did:web document. `python3 witness/serve.py --all` keeps those watches running and serves each citation at `http://127.0.0.1:8770/records/NNN`. Fetch those bytes, hash them, and compare with the citation. The same store answers `asOf` for a time and a decision class. After each checkpoint the watch writes Level 2 inclusion receipts. `python3 witness/publish.py` copies a snapshot to [ker.pbm-labs.com](https://ker.pbm-labs.com), where a citation such as `https://ker.pbm-labs.com/records/001` returns the signed bytes. Production citations wait for v1.
 
 ## See the two decisions
 
@@ -71,4 +71,4 @@ Open http://127.0.0.1:8765. The page shows the high-consequence decision at 15:0
 
 ## What a pass does not say
 
-The witness signed what it says it saw. Whether the source served that content to the witness is not something the receipt proves. Independent witnesses, and a raw response whose hash matches, are how that trust is reduced. An anchor checks only against a root the verifier already chose to trust. In these examples that root is the test authority in `trust/`.
+The witness signed what it says it saw. Whether the source served that content to the witness is not something the receipt proves. Independent witnesses, and a raw response whose hash matches, are how that trust is reduced. An anchor checks only against a root the verifier already chose to trust. In the specification vectors that root is the test authority in `trust/`. A running watch also trusts DigiCert's timestamp root, stored beside the local test root.

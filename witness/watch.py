@@ -24,7 +24,10 @@ import time
 from pathlib import Path
 
 from idp import serve, rotate, ISSUER
-from runtime import DEFAULT_OUT, PUBLIC_OUT, Watch, is_local_issuer
+from runtime import (
+    DEFAULT_OUT, DID_OUT, DID_WEB, PREFIX, PUBLIC_DID_ORIGIN, PUBLIC_OUT,
+    Watch, is_local_issuer,
+)
 
 STOP = False
 
@@ -34,19 +37,21 @@ def request_stop(signum, frame):
     STOP = True
 
 
-def run(out, cycles, every, fresh, do_rotate, issuer):
+def run(out, cycles, every, fresh, do_rotate, issuer, prefix, adapter):
     local = is_local_issuer(issuer)
     if do_rotate and not local:
         raise SystemExit("--rotate is only for the local example identity provider")
     server = serve() if local else None
-    watch = Watch(out, issuer)
+    watch = Watch(out, issuer, prefix, adapter)
     try:
         watch_path = Path(out) / "watch" / "idp.cose"
         if fresh or not watch_path.exists():
             watch.fresh()
         else:
             watch.resume()
-            if watch.subject.rstrip("/") != issuer.rstrip("/") and not (
+            expected = issuer.rstrip("/")
+            current = watch.issuer.rstrip("/")
+            if current != expected and watch.subject.rstrip("/") != expected and not (
                 local and watch.local
             ):
                 raise SystemExit(
@@ -89,15 +94,25 @@ def main(argv):
     parser.add_argument("--every", type=float, default=60, help="Seconds between reads. The declaration stays PT1M.")
     parser.add_argument("--fresh", action="store_true", help="Start a new chain, replacing the bundle.")
     parser.add_argument("--rotate", action="store_true", help="Replace the local provider key before the next reads.")
+    parser.add_argument("--prefix", default=PREFIX, help="Citation location prefix. Default: the local read-only store.")
+    parser.add_argument("--adapter", default="auctaine-oidc-keys", choices=("auctaine-oidc-keys", "did-web"))
     args = parser.parse_args(argv[1:])
-    issuer = (args.issuer or ISSUER).rstrip("/")
+    adapter = args.adapter
+    if args.issuer:
+        issuer = args.issuer.rstrip("/")
+    elif adapter == DID_WEB:
+        issuer = PUBLIC_DID_ORIGIN
+    else:
+        issuer = ISSUER
     if args.out:
         out = Path(args.out)
+    elif adapter == DID_WEB:
+        out = DID_OUT if not is_local_issuer(issuer) else DEFAULT_OUT.parent / "witness-did-local"
     elif is_local_issuer(issuer):
         out = DEFAULT_OUT
     else:
         out = PUBLIC_OUT
-    return run(out, args.cycles, args.every, args.fresh, args.rotate, issuer)
+    return run(out, args.cycles, args.every, args.fresh, args.rotate, issuer, args.prefix, adapter)
 
 
 if __name__ == "__main__":

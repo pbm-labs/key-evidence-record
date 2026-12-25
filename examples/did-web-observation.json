@@ -1,0 +1,56 @@
+{
+  "profileVersion": "0.2-draft",
+  "name": "did-web-observation",
+  "description": "Draft for review. An auditor checks which key a did:web document published. The adapter reads the DID document and takes each publicKeyJwk. The subject is the DID. Production citations wait for v1.",
+  "kerVersion": "0.2",
+  "subjectForms": [
+    "did"
+  ],
+  "facts": [
+    "observation",
+    "timestamp"
+  ],
+  "requiredObservationFields": [
+    "adapter",
+    "finalUri",
+    "httpStatus",
+    "tlsCertFingerprint",
+    "watchDeclarationHash"
+  ],
+  "sourceFormats": [
+    {
+      "format": "did-document",
+      "adapters": [
+        "did-web"
+      ]
+    }
+  ],
+  "anchorTypes": [
+    "tsa-token",
+    "countersign-set"
+  ],
+  "maxDeclaredInterval": "PT5M",
+  "axes": {
+    "time": {
+      "minAnchors": 1
+    },
+    "authorization": {
+      "acceptedModes": [
+        "observed-only"
+      ],
+      "allowNone": true
+    }
+  },
+  "decisionClasses": [
+    {
+      "name": "routine",
+      "maxObservationAge": "PT10M"
+    },
+    {
+      "name": "high-consequence",
+      "maxObservationAge": "PT1M",
+      "requireObservationAtDecision": true,
+      "decisionWindow": "PT1M"
+    }
+  ]
+}

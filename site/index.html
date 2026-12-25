@@ -11,6 +11,8 @@
       --line: #ddd6c8;
       --paper: #f7f4ee;
       --card: #fffdf8;
+      --ok: #1d5c3a;
+      --bad: #8a2b2b;
     }
     * { box-sizing: border-box; }
     body {
@@ -33,6 +35,28 @@
     a { color: inherit; }
     code { font: 0.92em ui-monospace, Menlo, monospace; }
     ul { margin: 0 0 14px; padding-left: 1.2em; }
+    label { display: block; margin: 0 0 10px; }
+    input, select, button { font: inherit; }
+    input, select {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    button {
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    dl { margin: 0; }
+    dt { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
+    dd { margin: 0; overflow-wrap: anywhere; }
+    .ok { color: var(--ok); }
+    .bad { color: var(--bad); }
   </style>
 </head>
 <body>
@@ -45,7 +69,34 @@
     <h2>What a citation is</h2>
     <article>
       <p>A decision, a verdict, or an audit note can name a record by its hash and a location. The location does not have to be trusted. The hash does the checking: fetch the bytes, hash them, and compare.</p>
-      <p class="muted">Production citations wait for v1. This draft is for review. Fields can change.</p>
+      <p>This host publishes a snapshot of the draft watches. A citation such as <code>https://ker.pbm-labs.com/records/001</code> returns the signed record bytes.</p>
+      <p class="muted">Production citations wait for v1. This draft is for review. Fields can change. The keys are test keys.</p>
+    </article>
+
+    <h2>Open a published citation</h2>
+    <article id="status">Loading the published snapshot…</article>
+    <article>
+      <label>Watch
+        <select id="watch"></select>
+      </label>
+      <label>Decision class
+        <select id="class">
+          <option value="high-consequence">high-consequence</option>
+          <option value="routine">routine</option>
+        </select>
+      </label>
+      <button id="ask" type="button">Show the published asOf answer</button>
+    </article>
+    <div id="answer"></div>
+    <article>
+      <label>Location
+        <input id="location" type="text" placeholder="https://ker.pbm-labs.com/records/001">
+      </label>
+      <label>Record hash
+        <input id="hash" type="text" placeholder="sha256:…">
+      </label>
+      <button id="check" type="button">Fetch and compare</button>
+      <p id="check-result" class="muted"></p>
     </article>
 
     <h2>What a verifier checks</h2>
@@ -70,5 +121,111 @@
     <p>Draft v0.2, for review. v0 and v0.1 stay at their tags. Comments are welcome as issues or as inline comments on the specification.</p>
     <p class="muted">Editor: Pablo Buitrago, PBM Labs LLC. Licensed under CC BY 4.0.</p>
   </main>
+  <script>
+    function row(label, value) {
+      return "<dt>" + label + "</dt><dd>" + value + "</dd>";
+    }
+
+    function selectedWatch() {
+      return document.getElementById("watch").value;
+    }
+
+    function answerUrl(name, klass) {
+      const file = klass === "routine" ? "asof-routine.json" : "asof-high-consequence.json";
+      return name === "did" ? "/did/" + file : "/" + file;
+    }
+
+    async function loadStatus() {
+      const status = document.getElementById("status");
+      const response = await fetch("/snapshot.json", { cache: "no-store" });
+      if (!response.ok) {
+        status.textContent = "No published snapshot is on this host yet.";
+        return null;
+      }
+      const data = await response.json();
+      const select = document.getElementById("watch");
+      if (!select.options.length) {
+        (data.watches || []).forEach((item) => {
+          const option = document.createElement("option");
+          option.value = item.name;
+          option.textContent = item.name + " · " + (item.subject || "");
+          select.appendChild(option);
+        });
+      }
+      const current = (data.watches || []).find((item) => item.name === selectedWatch()) || (data.watches || [])[0];
+      if (!current) {
+        status.textContent = "No published snapshot is on this host yet.";
+        return data;
+      }
+      status.innerHTML = "<dl>"
+        + row("Watch", current.name)
+        + row("Subject", current.subject || "—")
+        + row("Source", current.sourceUri || "—")
+        + row("Records", String(current.records))
+        + row("Latest record", current.latestRecordedAt || "—")
+        + row("Citation prefix", current.prefix)
+        + "</dl>";
+      return data;
+    }
+
+    function pairCard(pair) {
+      const citation = (pair.citations && pair.citations[0]) || {};
+      const location = citation.location || "";
+      return "<article><dl>"
+        + row("Key", pair.keyFingerprint)
+        + row("Source", pair.sourceUri)
+        + row("Last confirmed", pair.lastConfirmedBefore || "—")
+        + row("First seen absent", pair.firstAbsentAfter || "—")
+        + row("Citation", citation.recordHash
+          ? "<a href='" + location + "'>" + citation.recordHash + "</a><br>" + location
+          : "—")
+        + "</dl></article>";
+    }
+
+    document.getElementById("ask").onclick = async () => {
+      const box = document.getElementById("answer");
+      box.textContent = "Loading…";
+      const response = await fetch(answerUrl(selectedWatch(), document.getElementById("class").value), { cache: "no-store" });
+      const answer = await response.json();
+      if (!response.ok) {
+        box.innerHTML = "<p class='bad'>The published answer is not on this host.</p>";
+        return;
+      }
+      box.innerHTML = "<p class='muted'>asOf " + answer.asOf + " · " + answer.pairs.length + " keys</p>"
+        + answer.pairs.map(pairCard).join("");
+      const first = answer.pairs[0] && answer.pairs[0].citations && answer.pairs[0].citations[0];
+      if (first) {
+        document.getElementById("location").value = first.location;
+        document.getElementById("hash").value = first.recordHash;
+      }
+    };
+
+    document.getElementById("check").onclick = async () => {
+      const location = document.getElementById("location").value.trim();
+      const expected = document.getElementById("hash").value.trim();
+      const result = document.getElementById("check-result");
+      result.textContent = "Fetching…";
+      const response = await fetch(location);
+      if (!response.ok) {
+        result.innerHTML = "<span class='bad'>The location did not return a record.</span>";
+        return;
+      }
+      const bytes = await response.arrayBuffer();
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      const hash = "sha256:" + btoa(String.fromCharCode(...new Uint8Array(digest)))
+        .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+      if (hash === expected) {
+        result.innerHTML = "<span class='ok'>The bytes match the cited hash.</span> " + hash;
+      } else {
+        result.innerHTML = "<span class='bad'>The bytes do not match the cited hash.</span> " + hash;
+      }
+    };
+
+    document.getElementById("watch").onchange = () => {
+      document.getElementById("answer").textContent = "";
+      loadStatus();
+    };
+    loadStatus();
+  </script>
 </body>
 </html>

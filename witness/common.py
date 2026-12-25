@@ -20,6 +20,7 @@ import verify  # noqa: E402
 WITNESS = "https://witness.local"
 OPERATOR = "Local test witness (TEST)"
 ADAPTER = {"name": "auctaine-oidc-keys", "version": "0.0.0-test"}
+DID_ADAPTER = {"name": "did-web", "version": "0.0.0-test"}
 
 
 def now():

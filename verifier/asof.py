@@ -11,6 +11,17 @@ from datetime import datetime, timedelta, timezone
 
 def parse_time(value):
     text = value.replace("Z", "+00:00")
+    if "." in text:
+        head, rest = text.split(".", 1)
+        frac = ""
+        tz = ""
+        for index, char in enumerate(rest):
+            if char.isdigit():
+                frac += char
+            else:
+                tz = rest[index:]
+                break
+        text = head + "." + (frac + "000000")[:6] + tz
     parsed = datetime.fromisoformat(text)
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=timezone.utc)

@@ -161,6 +161,33 @@ def jwks_thumbprints(raw_bytes):
     return prints
 
 
+def did_thumbprints(raw_bytes):
+    try:
+        doc = json.loads(raw_bytes)
+    except (ValueError, UnicodeDecodeError):
+        return None
+    if not isinstance(doc, dict) or not str(doc.get("id") or "").startswith("did:"):
+        return None
+    prints = []
+    for field in ("verificationMethod", "assertionMethod", "authentication"):
+        for item in doc.get(field) or []:
+            if not isinstance(item, dict):
+                continue
+            key = item.get("publicKeyJwk")
+            if isinstance(key, dict):
+                value = thumbprint(key)
+                if value and value not in prints:
+                    prints.append(value)
+    return prints
+
+
+def document_thumbprints(raw_bytes):
+    prints = jwks_thumbprints(raw_bytes)
+    if prints is not None:
+        return prints
+    return did_thumbprints(raw_bytes)
+
+
 def record_hash_of(raw):
     """SHA-256 of the record with its unprotected header replaced by the empty map."""
     tag, protected, unprotected, payload, signature = cose_parts(raw)
@@ -332,10 +359,10 @@ def check_observation(report, label, payload, watches, raws):
     report.ok(document_hash in raws, label + " document hash matches a raw response")
     if document_hash not in raws:
         return
-    prints = jwks_thumbprints(raws[document_hash].read_bytes())
+    prints = document_thumbprints(raws[document_hash].read_bytes())
     fingerprint = payload.get("keyFingerprint")
     if prints is None:
-        report.skip(label + " raw response is not a JWKS, fingerprint not re-derived")
+        report.skip(label + " raw response is not a key document, fingerprint not re-derived")
     elif payload.get("status") == "present":
         report.ok(fingerprint in prints, label + " fingerprint is in the key set")
     elif payload.get("status") == "absent":
@@ -387,15 +414,15 @@ def checkpoint_files(bundle):
 
 def openssl_ts(bundle, token_path, target_bytes):
     digest = hashlib.sha256(target_bytes).hexdigest()
-    result = subprocess.run(
-        [
-            "openssl", "ts", "-verify", "-digest", digest,
-            "-in", str(token_path),
-            "-CAfile", str(bundle.root / "trust" / "tsa-root.pem"),
-            "-untrusted", str(bundle.root / "trust" / "tsa.pem"),
-        ],
-        capture_output=True, text=True,
-    )
+    command = [
+        "openssl", "ts", "-verify", "-digest", digest,
+        "-in", str(token_path),
+        "-CAfile", str(bundle.root / "trust" / "tsa-root.pem"),
+    ]
+    untrusted = bundle.root / "trust" / "tsa.pem"
+    if untrusted.exists():
+        command.extend(["-untrusted", str(untrusted)])
+    result = subprocess.run(command, capture_output=True, text=True)
     return result.returncode == 0 and "Verification: OK" in result.stdout
 
 
@@ -613,7 +640,7 @@ def check_citation(report, label, citation, by_number, by_hash):
 
 def location_prefix(bundle):
     note = bundle.manifest.get("_note") or ""
-    match = re.search(r"(https://[^\s]+/records/)", note)
+    match = re.search(r"(https?://[^\s]+/records/)", note)
     if match:
         return match.group(1)
     return "https://evidence.example.com/records/"
@@ -813,52 +840,64 @@ def verify_detached(raw, keys, payload):
 
 def check_level2(bundle, records, keys):
     report = bundle.report
-    path = bundle.root / "level2" / "01-with-receipt.cose"
-    if not path.exists() or not records:
+    folder = bundle.root / "level2"
+    if not folder.is_dir() or not records:
         return
-    raw = path.read_bytes()
-    try:
-        digest = record_hash_of(raw)
-        report.ok(digest == records[0]["hash"], "level 2 record keeps the level 1 hash")
-        report.ok(digest != sha256_hash(raw), "level 2 bytes differ from the level 1 record")
-        report.ok(canonical_ok(raw), "level 2 record canonical encoding")
-    except Exception as exc:
-        report.ok(False, "level 2 hash rule failed: " + str(exc))
+    paths = sorted(folder.glob("*-with-receipt.cose"))
+    if not paths:
         return
-    try:
-        _, _, unprotected, _, _ = cose_parts(raw)
-        receipts = unprotected.get(394) or []
-        report.ok(isinstance(receipts, list) and receipts, "level 2 record carries a receipt")
-        entries = [item["raw"] for item in records]
-        checkpoint_path = bundle.root / "level2" / "checkpoint.cose"
-        expected_root = None
-        if checkpoint_path.exists():
+    by_number = {item["path"].name.split("-", 1)[0]: item for item in records}
+    entries = [item["raw"] for item in records]
+    checkpoint_path = folder / "checkpoint.cose"
+    expected_root = None
+    if checkpoint_path.exists():
+        try:
             checkpoint_raw = checkpoint_path.read_bytes()
             kid, _, payload = verify_signature(checkpoint_raw, keys)
             checkpoint = json.loads(payload)
             expected_root = checkpoint["head"]
             report.ok(checkpoint.get("size") == len(records), "level 2 checkpoint size")
             report.ok(kid in keys, "level 2 checkpoint key")
-        for receipt in receipts:
-            report.ok(isinstance(receipt, (bytes, bytearray)), "level 2 receipt is a byte string")
-            report.ok(canonical_ok(receipt), "level 2 receipt canonical encoding")
-            _, protected, receipt_unprotected, stored, _ = cose_parts(receipt)
-            report.ok(stored is None, "level 2 receipt payload is detached")
-            header = cbor2.loads(protected)
-            report.ok(header.get(395) == 1, "level 2 receipt vds is RFC9162_SHA256")
-            proofs = ((receipt_unprotected.get(396) or {}).get(-1)) or []
-            report.ok(isinstance(proofs, list) and proofs, "level 2 receipt has an inclusion proof")
-            content = cbor2.loads(proofs[0])
-            tree_size, leaf_index, inclusion = content
-            report.ok(tree_size == len(records), "level 2 tree size matches the chain")
-            report.ok(leaf_index == 0, "level 2 receipt is for record 01")
-            root = rfc9162.root_from_inclusion(entries[leaf_index], leaf_index, tree_size, inclusion)
-            verify_detached(receipt, keys, root)
-            report.ok(True, "level 2 inclusion proof and receipt signature")
-            if expected_root is not None:
-                report.ok("sha256:" + b64(root) == expected_root, "level 2 checkpoint head is the Merkle root")
-    except Exception as exc:
-        report.ok(False, "level 2 receipt failed: " + (str(exc) or exc.__class__.__name__))
+        except Exception as exc:
+            report.ok(False, "level 2 checkpoint failed: " + (str(exc) or exc.__class__.__name__))
+            return
+    for path in paths:
+        number = path.name.split("-", 1)[0]
+        item = by_number.get(number)
+        label = path.name
+        if item is None:
+            report.ok(False, label + " names a record that is not in the chain")
+            continue
+        raw = path.read_bytes()
+        try:
+            digest = record_hash_of(raw)
+            report.ok(digest == item["hash"], label + " keeps the level 1 hash")
+            report.ok(digest != sha256_hash(raw), label + " bytes differ from the level 1 record")
+            report.ok(canonical_ok(raw), label + " canonical encoding")
+            _, _, unprotected, _, _ = cose_parts(raw)
+            receipts = unprotected.get(394) or []
+            report.ok(isinstance(receipts, list) and receipts, label + " carries a receipt")
+            expected_index = int(number) - 1
+            for receipt in receipts:
+                report.ok(isinstance(receipt, (bytes, bytearray)), label + " receipt is a byte string")
+                report.ok(canonical_ok(receipt), label + " receipt canonical encoding")
+                _, protected, receipt_unprotected, stored, _ = cose_parts(receipt)
+                report.ok(stored is None, label + " receipt payload is detached")
+                header = cbor2.loads(protected)
+                report.ok(header.get(395) == 1, label + " receipt vds is RFC9162_SHA256")
+                proofs = ((receipt_unprotected.get(396) or {}).get(-1)) or []
+                report.ok(isinstance(proofs, list) and proofs, label + " receipt has an inclusion proof")
+                content = cbor2.loads(proofs[0])
+                tree_size, leaf_index, inclusion = content
+                report.ok(tree_size == len(records), label + " tree size matches the chain")
+                report.ok(leaf_index == expected_index, label + " receipt is for that record")
+                root = rfc9162.root_from_inclusion(entries[leaf_index], leaf_index, tree_size, inclusion)
+                verify_detached(receipt, keys, root)
+                report.ok(True, label + " inclusion proof and receipt signature")
+                if expected_root is not None:
+                    report.ok("sha256:" + b64(root) == expected_root, label + " checkpoint head is the Merkle root")
+        except Exception as exc:
+            report.ok(False, label + " failed: " + (str(exc) or exc.__class__.__name__))
 
 
 def verify_bundle(root):

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Witness store</title>
+  <style>
+    :root {
+      --ink: #1c1915;
+      --muted: #5c564c;
+      --line: #ddd6c8;
+      --paper: #f7f4ee;
+      --card: #fffdf8;
+      --ok: #1d5c3a;
+      --bad: #8a2b2b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 16px/1.5 "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    main { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { font-size: 2rem; font-weight: 600; margin: 0 0 8px; }
+    h2 { font-size: 1.15rem; margin: 28px 0 8px; }
+    p { margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+    article {
+      border: 1px solid var(--line);
+      background: var(--card);
+      padding: 16px;
+      margin: 12px 0;
+    }
+    label { display: block; margin: 0 0 10px; }
+    input, select, button {
+      font: inherit;
+    }
+    input, select {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    button {
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    dl { margin: 0; }
+    dt { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
+    dd { margin: 0; overflow-wrap: anywhere; }
+    a { color: inherit; }
+    .ok { color: var(--ok); }
+    .bad { color: var(--bad); }
+    pre {
+      white-space: pre-wrap;
+      background: #efeae1;
+      padding: 12px;
+      overflow-wrap: anywhere;
+      font: 13px/1.45 ui-monospace, Menlo, monospace;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="muted">Key Evidence Record · local store · test keys only</p>
+    <h1>Open a citation</h1>
+    <p>A citation is a record hash and a location. Fetch the bytes, hash them, and compare. The location does not have to be trusted. Production citations wait for v1.</p>
+    <article id="status">The watch has not written a record yet.</article>
+    <article>
+      <label>Watch
+        <select id="watch"></select>
+      </label>
+    </article>
+
+    <h2>Ask as of a time</h2>
+    <article>
+      <label>Time
+        <input id="at" type="text" placeholder="2026-12-25T19:00:00Z">
+      </label>
+      <label>Decision class
+        <select id="class">
+          <option value="high-consequence">high-consequence</option>
+          <option value="routine">routine</option>
+        </select>
+      </label>
+      <button id="ask" type="button">Compute asOf</button>
+    </article>
+    <div id="answer"></div>
+
+    <h2>Check a citation</h2>
+    <article>
+      <label>Location
+        <input id="location" type="text" placeholder="http://127.0.0.1:8770/records/001">
+      </label>
+      <label>Record hash
+        <input id="hash" type="text" placeholder="sha256:…">
+      </label>
+      <button id="check" type="button">Fetch and compare</button>
+      <p id="check-result" class="muted"></p>
+    </article>
+  </main>
+  <script>
+    function row(label, value) {
+      return "<dt>" + label + "</dt><dd>" + value + "</dd>";
+    }
+
+    function toInputTime(value) {
+      return value || "";
+    }
+
+    function selectedWatch() {
+      return document.getElementById("watch").value || "";
+    }
+
+    async function loadStatus() {
+      const data = await fetch("/api/status").then((response) => response.json());
+      const status = document.getElementById("status");
+      const select = document.getElementById("watch");
+      const watches = data.watches || [data];
+      if (!select.options.length) {
+        watches.forEach((item) => {
+          const option = document.createElement("option");
+          option.value = item.name || "";
+          option.textContent = (item.name || "watch") + " · " + (item.subject || "starting");
+          select.appendChild(option);
+        });
+      }
+      const current = watches.find((item) => (item.name || "") === selectedWatch()) || watches[0] || data;
+      if (!current.ready) {
+        status.textContent = "The watch has not written a record yet.";
+        return data;
+      }
+      status.innerHTML = "<dl>"
+        + row("Watch", current.name || "—")
+        + row("Subject", current.subject || "—")
+        + row("Source", current.sourceUri || "—")
+        + row("Adapter", current.adapter || "—")
+        + row("Running", current.running ? "yes" : "serving a stored bundle")
+        + row("Declared interval", current.declaredInterval || "—")
+        + row("Records", String(current.records))
+        + row("Latest record", current.latestRecordedAt || "—")
+        + "</dl>";
+      if (!document.getElementById("at").value) {
+        document.getElementById("at").value = toInputTime(current.latestRecordedAt || current.now);
+      }
+      return data;
+    }
+
+    function pairCard(pair, grade) {
+      const citation = (pair.citations && pair.citations[0]) || {};
+      const location = citation.location || "";
+      return "<article><dl>"
+        + row("Key", pair.keyFingerprint)
+        + row("Source", pair.sourceUri)
+        + row("Last confirmed", pair.lastConfirmedBefore || "—")
+        + row("First seen absent", pair.firstAbsentAfter || "—")
+        + row("Observation age", (grade && grade.observationAge) || "—")
+        + row("Limit in force", (grade && grade.maxAgeInForce) || "—")
+        + row("Time", (grade && grade.time) || "—")
+        + row("Authorization", (grade && grade.authorization) || "—")
+        + row("Citation", citation.recordHash
+          ? "<a href='" + location + "'>" + citation.recordHash + "</a><br>" + location
+          : "—")
+        + "</dl></article>";
+    }
+
+    document.getElementById("ask").onclick = async () => {
+      const at = document.getElementById("at").value.trim();
+      const klass = document.getElementById("class").value;
+      const box = document.getElementById("answer");
+      box.textContent = "Computing…";
+      const watch = selectedWatch();
+      const response = await fetch("/api/asof?at=" + encodeURIComponent(at) + "&class=" + encodeURIComponent(klass) + "&watch=" + encodeURIComponent(watch));
+      const answer = await response.json();
+      if (!response.ok) {
+        box.innerHTML = "<p class='bad'>" + (answer.error || "asOf failed") + "</p>";
+        return;
+      }
+      const grades = (answer.evaluation && answer.evaluation.pairs) || [];
+      box.innerHTML = "<p class='muted'>asOf " + answer.asOf + " · " + answer.pairs.length + " keys</p>"
+        + answer.pairs.map((pair, index) => pairCard(pair, grades[index])).join("");
+      const first = answer.pairs[0] && answer.pairs[0].citations && answer.pairs[0].citations[0];
+      if (first) {
+        document.getElementById("location").value = first.location;
+        document.getElementById("hash").value = first.recordHash;
+      }
+    };
+
+    document.getElementById("check").onclick = async () => {
+      const location = document.getElementById("location").value.trim();
+      const expected = document.getElementById("hash").value.trim();
+      const result = document.getElementById("check-result");
+      result.textContent = "Fetching…";
+      const response = await fetch(location);
+      if (!response.ok) {
+        result.innerHTML = "<span class='bad'>The location did not return a record.</span>";
+        return;
+      }
+      const bytes = await response.arrayBuffer();
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      const hash = "sha256:" + btoa(String.fromCharCode(...new Uint8Array(digest)))
+        .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+      if (hash === expected) {
+        result.innerHTML = "<span class='ok'>The bytes match the cited hash.</span> " + hash;
+      } else {
+        result.innerHTML = "<span class='bad'>The bytes do not match the cited hash.</span> " + hash;
+      }
+    };
+
+    document.getElementById("watch").onchange = () => {
+      document.getElementById("at").value = "";
+      document.getElementById("answer").textContent = "";
+      loadStatus();
+    };
+    loadStatus();
+    setInterval(loadStatus, 5000);
+  </script>
+</body>
+</html>

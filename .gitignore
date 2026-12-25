@@ -10,4 +10,13 @@ node_modules/
 witness/private/
 examples/witness-local/
 examples/witness-public/
+examples/witness-did/
+examples/witness-did-local/
+site/records/
+site/did/
+site/snapshot.json
+site/asof-high-consequence.json
+site/asof-routine.json
+site/decision-high-consequence.json
+site/decision-routine.json
 examples/test-vectors/level2/.receipt-key
