@@ -16,12 +16,15 @@
 
 /snapshot.json
   Access-Control-Allow-Origin: *
+  Cache-Control: no-store
 
 /asof-*.json
   Access-Control-Allow-Origin: *
+  Cache-Control: no-store
 
 /did/asof-*.json
   Access-Control-Allow-Origin: *
+  Cache-Control: no-store
 
 /directory/records/*
   Content-Type: application/cose
@@ -33,6 +36,7 @@
 
 /directory/asof-*.json
   Access-Control-Allow-Origin: *
+  Cache-Control: no-store
 
 /level2/*
   Content-Type: application/cose
@@ -52,6 +56,7 @@
 /bundle.zip
   Content-Type: application/zip
   Access-Control-Allow-Origin: *
+  Cache-Control: no-store
 
 /did/bundle/*
   Access-Control-Allow-Origin: *
@@ -59,6 +64,7 @@
 /did/bundle.zip
   Content-Type: application/zip
   Access-Control-Allow-Origin: *
+  Cache-Control: no-store
 
 /directory/bundle/*
   Access-Control-Allow-Origin: *
@@ -66,6 +72,7 @@
 /directory/bundle.zip
   Content-Type: application/zip
   Access-Control-Allow-Origin: *
+  Cache-Control: no-store
 
 /bundle/*.json
   Content-Type: application/json
