@@ -37,7 +37,8 @@ import verify  # noqa: E402
 from common import now  # noqa: E402
 from idp import ISSUER, serve as serve_idp  # noqa: E402
 from runtime import (  # noqa: E402
-    DEFAULT_OUT, DID_OUT, DID_PROFILE, DID_WEB, PREFIX, PROFILE, PUBLIC_DID_ORIGIN,
+    DEFAULT_OUT, DID_OUT, DID_PROFILE, DID_WEB, DIRECTORY, DIRECTORY_OUT,
+    DIRECTORY_PROFILE, PREFIX, PROFILE, PUBLIC_DID_ORIGIN, PUBLIC_DIRECTORY_ORIGIN,
     PUBLIC_ISSUER, PUBLIC_OUT, Watch, is_local_issuer,
 )
 
@@ -111,7 +112,12 @@ def profile_for(entry):
     local_profile = bundle / "profile.json"
     if local_profile.exists():
         return json.loads(local_profile.read_text())
-    path = DID_PROFILE if entry.get("adapter") == DID_WEB else PROFILE
+    if entry.get("adapter") == DID_WEB:
+        path = DID_PROFILE
+    elif entry.get("adapter") == DIRECTORY:
+        path = DIRECTORY_PROFILE
+    else:
+        path = PROFILE
     return json.loads(path.read_text())
 
 
@@ -194,7 +200,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
     def send_json(self, payload, status=200):
         self.send_bytes(json.dumps(payload, indent=2).encode() + b"\n", "application/json", status)
@@ -266,7 +273,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("X-Record-Hash", verify.sha256_hash(raw))
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
-            self.wfile.write(raw)
+            if self.command != "HEAD":
+                self.wfile.write(raw)
             return
 
         relative = inner.lstrip("/")
@@ -285,6 +293,9 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         self.send_json({"error": "not found"}, 404)
+
+    def do_HEAD(self):
+        self.do_GET()
 
 
 def start_one(name, bundle, issuer, adapter, every, fresh, prefix, watch_enabled):
@@ -328,8 +339,12 @@ def main(argv):
     parser.add_argument("--no-watch", action="store_true", help="Serve the bundle already on disk.")
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--prefix", default=None)
-    parser.add_argument("--adapter", default="auctaine-oidc-keys", choices=("auctaine-oidc-keys", "did-web"))
-    parser.add_argument("--all", action="store_true", help="Watch the public issuer, a public did:web document, and the local provider.")
+    parser.add_argument(
+        "--adapter",
+        default="auctaine-oidc-keys",
+        choices=("auctaine-oidc-keys", "did-web", "http-message-signatures-directory"),
+    )
+    parser.add_argument("--all", action="store_true", help="Watch the public issuer, a public did:web document, a public directory, and the local provider.")
     args = parser.parse_args(argv[1:])
     threads = []
     base = "http://%s:%d" % (HOST, args.port)
@@ -339,6 +354,7 @@ def main(argv):
         configs = [
             ("google", PUBLIC_OUT, PUBLIC_ISSUER, "auctaine-oidc-keys", base + "/records/"),
             ("did", DID_OUT, PUBLIC_DID_ORIGIN, DID_WEB, base + "/w/did/records/"),
+            ("directory", DIRECTORY_OUT, PUBLIC_DIRECTORY_ORIGIN, DIRECTORY, base + "/w/directory/records/"),
             ("local", DEFAULT_OUT, ISSUER, "auctaine-oidc-keys", base + "/w/local/records/"),
         ]
         if not args.no_watch:
@@ -355,6 +371,8 @@ def main(argv):
             bundle = Path(args.out)
         elif adapter == DID_WEB:
             bundle = DID_OUT
+        elif adapter == DIRECTORY:
+            bundle = DIRECTORY_OUT
         elif is_local_issuer(issuer):
             bundle = DEFAULT_OUT
         else:

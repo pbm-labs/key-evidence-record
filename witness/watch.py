@@ -25,7 +25,8 @@ from pathlib import Path
 
 from idp import serve, rotate, ISSUER
 from runtime import (
-    DEFAULT_OUT, DID_OUT, DID_WEB, PREFIX, PUBLIC_DID_ORIGIN, PUBLIC_OUT,
+    DEFAULT_OUT, DID_OUT, DID_WEB, DIRECTORY, DIRECTORY_OUT, PREFIX,
+    PUBLIC_DID_ORIGIN, PUBLIC_DIRECTORY_ORIGIN, PUBLIC_OUT,
     Watch, is_local_issuer,
 )
 
@@ -95,19 +96,27 @@ def main(argv):
     parser.add_argument("--fresh", action="store_true", help="Start a new chain, replacing the bundle.")
     parser.add_argument("--rotate", action="store_true", help="Replace the local provider key before the next reads.")
     parser.add_argument("--prefix", default=PREFIX, help="Citation location prefix. Default: the local read-only store.")
-    parser.add_argument("--adapter", default="auctaine-oidc-keys", choices=("auctaine-oidc-keys", "did-web"))
+    parser.add_argument(
+        "--adapter",
+        default="auctaine-oidc-keys",
+        choices=("auctaine-oidc-keys", "did-web", "http-message-signatures-directory"),
+    )
     args = parser.parse_args(argv[1:])
     adapter = args.adapter
     if args.issuer:
         issuer = args.issuer.rstrip("/")
     elif adapter == DID_WEB:
         issuer = PUBLIC_DID_ORIGIN
+    elif adapter == DIRECTORY:
+        issuer = PUBLIC_DIRECTORY_ORIGIN
     else:
         issuer = ISSUER
     if args.out:
         out = Path(args.out)
     elif adapter == DID_WEB:
         out = DID_OUT if not is_local_issuer(issuer) else DEFAULT_OUT.parent / "witness-did-local"
+    elif adapter == DIRECTORY:
+        out = DIRECTORY_OUT
     elif is_local_issuer(issuer):
         out = DEFAULT_OUT
     else:

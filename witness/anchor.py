@@ -24,8 +24,12 @@ TSA_DIR = PRIVATE / "tsa"
 COSIGN_PATH = PRIVATE / "cosigners.json"
 PUBLIC_TSA = "http://timestamp.digicert.com"
 PUBLIC_TSA_ROOT = HERE / "trust" / "digicert-g4.pem"
+FREETSA_URL = "https://freetsa.org/tsr"
+FREETSA_ROOT = HERE / "trust" / "freetsa-cacert.pem"
+FREETSA_TSA = HERE / "trust" / "freetsa-tsa.pem"
 LOCAL_TSA_ISSUER = "KER local TSA TEST ONLY"
 PUBLIC_TSA_ISSUER = "DigiCert"
+FREETSA_ISSUER = "FreeTSA"
 
 
 def ensure_tsa():
@@ -96,13 +100,13 @@ def stamp_local(data, out_path):
     return out_path.read_bytes()
 
 
-def stamp_public(data, out_path):
+def stamp_remote(data, out_path, url):
     digest = hashlib.sha256(data).hexdigest()
     with tempfile.TemporaryDirectory() as tmp:
         query = Path(tmp) / "query.tsq"
         _query(digest, query)
         request = urllib.request.Request(
-            PUBLIC_TSA,
+            url,
             data=query.read_bytes(),
             headers={"Content-Type": "application/timestamp-query"},
             method="POST",
@@ -119,6 +123,14 @@ def stamp_public(data, out_path):
     if granted.returncode != 0 or "Status: Granted" not in granted.stdout:
         raise RuntimeError("public TSA did not grant the stamp")
     return body
+
+
+def stamp_public(data, out_path):
+    return stamp_remote(data, out_path, PUBLIC_TSA)
+
+
+def stamp_freetsa(data, out_path):
+    return stamp_remote(data, out_path, FREETSA_URL)
 
 
 def stamp(data, out_path):
@@ -184,5 +196,10 @@ def copy_tsa_trust(bundle_trust):
     roots = (TSA_DIR / "root.pem").read_bytes()
     if PUBLIC_TSA_ROOT.exists():
         roots += b"\n" + PUBLIC_TSA_ROOT.read_bytes()
+    if FREETSA_ROOT.exists():
+        roots += b"\n" + FREETSA_ROOT.read_bytes()
+    untrusted = (TSA_DIR / "tsa.pem").read_bytes()
+    if FREETSA_TSA.exists():
+        untrusted += b"\n" + FREETSA_TSA.read_bytes()
     write(bundle_trust / "tsa-root.pem", roots)
-    write(bundle_trust / "tsa.pem", (TSA_DIR / "tsa.pem").read_bytes())
+    write(bundle_trust / "tsa.pem", untrusted)

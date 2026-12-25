@@ -69,7 +69,7 @@
     <h2>What a citation is</h2>
     <article>
       <p>A decision, a verdict, or an audit note can name a record by its hash and a location. The location does not have to be trusted. The hash does the checking: fetch the bytes, hash them, and compare.</p>
-      <p>This host publishes a snapshot of the draft watches. A citation such as <code>https://ker.pbm-labs.com/records/001</code> returns the signed record bytes.</p>
+      <p>This host publishes a snapshot of the draft watches. A citation such as <code>https://ker.pbm-labs.com/records/001</code> returns the signed record bytes. The Level 2 receipt for that record is at <code>https://ker.pbm-labs.com/level2/001</code>. The full bundle for offline checking is at <code>https://ker.pbm-labs.com/bundle.zip</code>.</p>
       <p class="muted">Production citations wait for v1. This draft is for review. Fields can change. The keys are test keys.</p>
     </article>
 
@@ -113,7 +113,8 @@
     <article>
       <p>The specification, the schemas, the test vectors and the offline verifier are in the repository:</p>
       <p><a href="https://github.com/pbm-labs/key-evidence-record">github.com/pbm-labs/key-evidence-record</a></p>
-      <p><code>python3 verifier/verify.py</code></p>
+      <p>A published watch bundle can be checked the same way, after unpacking the zip:</p>
+      <p><code>python3 verifier/verify.py bundle</code></p>
       <p class="muted">The keys in the examples are test keys. A pass means those bytes check out. It does not mean a real witness saw a real key.</p>
     </article>
 
@@ -132,7 +133,10 @@
 
     function answerUrl(name, klass) {
       const file = klass === "routine" ? "asof-routine.json" : "asof-high-consequence.json";
-      return name === "did" ? "/did/" + file : "/" + file;
+      if (name === "did" || name === "directory") {
+        return "/" + name + "/" + file;
+      }
+      return "/" + file;
     }
 
     async function loadStatus() {
@@ -164,6 +168,11 @@
         + row("Records", String(current.records))
         + row("Latest record", current.latestRecordedAt || "—")
         + row("Citation prefix", current.prefix)
+        + row("Level 2 receipts", current.receipts != null ? String(current.receipts) : "—")
+        + row("Level 2 prefix", current.level2Prefix || "—")
+        + row("Bundle", current.bundleZip
+          ? "<a href='" + current.bundleZip + "'>" + current.bundleZip + "</a>"
+          : "—")
         + "</dl>";
       return data;
     }

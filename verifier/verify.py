@@ -140,6 +140,9 @@ def thumbprint(jwk):
         members = {"crv": jwk["crv"], "kty": jwk["kty"], "x": jwk["x"], "y": jwk["y"]}
     elif jwk.get("kty") == "RSA":
         members = {"e": jwk["e"], "kty": jwk["kty"], "n": jwk["n"]}
+    elif jwk.get("kty") == "AKP" and jwk.get("alg") and jwk.get("pub"):
+        # RFC 9964 section 6: AKP thumbprints include alg, kty and pub.
+        members = {"alg": jwk["alg"], "kty": jwk["kty"], "pub": jwk["pub"]}
     else:
         return None
     return sha256_hash(jcs(members).encode())
@@ -558,16 +561,26 @@ def check_evm_proof(bundle, report, label, proof_bytes, checkpoint_hash):
     block_hash = proof.get(2)
     report.ok(isinstance(block_hash, (bytes, bytearray)) and len(block_hash) == 32, label + " evm block hash is 32 bytes")
     report.ok(isinstance(proof.get(6), list) and proof.get(6), label + " evm receipt proof is a non-empty list")
-    trusted = bundle.root / "trust" / "evm-block-hash"
-    if not trusted.exists():
+    trusted_hashes = []
+    multi = bundle.root / "trust" / "evm-block-hashes"
+    single = bundle.root / "trust" / "evm-block-hash"
+    lines = []
+    if multi.exists():
+        lines.extend(multi.read_text().splitlines())
+    elif single.exists():
+        lines.append(single.read_text())
+    if not lines:
         report.skip(label + " evm-receipt-proof needs a trusted block hash")
         return
-    expected = trusted.read_bytes().strip()
-    if expected.startswith(b"0x"):
-        expected = bytes.fromhex(expected[2:].decode())
-    elif len(expected) == 64:
-        expected = bytes.fromhex(expected.decode())
-    report.ok(block_hash == expected, label + " evm block hash matches the trusted hash")
+    for line in lines:
+        expected = line.strip().encode() if isinstance(line, str) else line.strip()
+        if not expected:
+            continue
+        if expected.startswith(b"0x"):
+            trusted_hashes.append(bytes.fromhex(expected[2:].decode()))
+        elif len(expected) == 64:
+            trusted_hashes.append(bytes.fromhex(expected.decode()))
+    report.ok(block_hash in trusted_hashes, label + " evm block hash matches a trusted hash")
     try:
         header = proof[3]
         report.ok(evm.keccak256(header) == bytes(block_hash), label + " evm block hash is the header hash")
@@ -581,10 +594,9 @@ def check_evm_proof(bundle, report, label, proof_bytes, checkpoint_hash):
                 included = True
                 break
         report.ok(included, label + " evm receipt is included under the receipts root")
-        tx = evm.rlp_decode(proof[4])
-        report.ok(isinstance(tx, list) and len(tx) >= 6, label + " evm transaction is an RLP list")
-        data = tx[5] if isinstance(tx, list) and len(tx) >= 6 else b""
-        report.ok(checkpoint_hash.encode() in data, label + " evm transaction carries the checkpoint hash")
+        tx, data = evm.decode_signed_transaction(proof[4])
+        report.ok(isinstance(tx, list) and tx, label + " evm transaction is an RLP list")
+        report.ok(isinstance(data, (bytes, bytearray)) and checkpoint_hash.encode() in data, label + " evm transaction carries the checkpoint hash")
     except Exception as exc:
         report.ok(False, label + " evm inclusion failed: " + (str(exc) or exc.__class__.__name__))
 

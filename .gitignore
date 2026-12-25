@@ -12,8 +12,13 @@ examples/witness-local/
 examples/witness-public/
 examples/witness-did/
 examples/witness-did-local/
+examples/witness-directory/
 site/records/
 site/did/
+site/directory/
+site/level2/
+site/bundle/
+site/bundle.zip
 site/snapshot.json
 site/asof-high-consequence.json
 site/asof-routine.json

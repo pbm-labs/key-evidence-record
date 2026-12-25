@@ -107,6 +107,10 @@ class Handler(BaseHTTPRequestHandler):
             state = load_state()
             self.send_json({"keys": [state["jwk"]]})
             return
+        if self.path == "/.well-known/http-message-signatures-directory":
+            state = load_state()
+            self.send_json({"keys": [state["jwk"]]})
+            return
         if self.path == "/.well-known/did.json":
             state = load_state()
             ident = "did:web:127.0.0.1%%3A%d" % PORT

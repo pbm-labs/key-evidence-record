@@ -17,12 +17,14 @@ from urllib.parse import urljoin, urlparse
 import cbor2
 
 from common import (
-    ADAPTER, DID_ADAPTER, OPERATOR, PRIVATE, REPO, WITNESS, b64, load_private,
-    new_ed25519, now, sign_cose, verify, write,
+    ADAPTER, DID_ADAPTER, DIRECTORY_ADAPTER, OPERATOR, PRIVATE, REPO, WITNESS,
+    b64, load_private, new_ed25519, now, sign_cose, verify, write,
 )
 from anchor import (
-    copy_tsa_trust, countersign, ensure_cosigners, public_cosigners, stamp,
+    FREETSA_ISSUER, copy_tsa_trust, countersign, ensure_cosigners,
+    public_cosigners, stamp, stamp_freetsa,
 )
+from chain import anchor_checkpoint
 from idp import CERT, ISSUER
 from level2 import write_level2
 import asof
@@ -30,14 +32,18 @@ import asof
 DEFAULT_OUT = REPO / "examples" / "witness-local"
 PUBLIC_OUT = REPO / "examples" / "witness-public"
 DID_OUT = REPO / "examples" / "witness-did"
+DIRECTORY_OUT = REPO / "examples" / "witness-directory"
 PUBLIC_ISSUER = "https://accounts.google.com"
 PUBLIC_DID_ORIGIN = "https://identity.account.gov.uk"
+PUBLIC_DIRECTORY_ORIGIN = "https://http-message-signatures-example.research.cloudflare.com"
 PROFILE = REPO / "examples" / "auctaine-sign-in-audit.json"
 DID_PROFILE = REPO / "examples" / "did-web-observation.json"
+DIRECTORY_PROFILE = REPO / "examples" / "directory-observation.json"
 DEFAULT_BASE = "http://127.0.0.1:8770"
 PREFIX = DEFAULT_BASE + "/records/"
 OIDC = "auctaine-oidc-keys"
 DID_WEB = "did-web"
+DIRECTORY = "http-message-signatures-directory"
 
 
 def is_local_issuer(issuer):
@@ -118,7 +124,7 @@ def fetch(url, local=False):
             conn.request(
                 "GET", path,
                 headers={
-                    "Accept": "application/json, application/did+json, */*",
+                    "Accept": "application/json, application/did+json, application/http-message-signatures-directory+json, */*",
                     "Host": parsed.hostname,
                 },
             )
@@ -128,6 +134,7 @@ def fetch(url, local=False):
             status = response.status
             body = response.read()
             location = response.getheader("Location")
+            headers = {key.lower(): value for key, value in response.getheaders()}
         finally:
             conn.close()
         if status in (301, 302, 303, 307, 308) and location:
@@ -142,6 +149,7 @@ def fetch(url, local=False):
             "httpStatus": status,
             "body": body,
             "leaf": leaf,
+            "headers": headers,
         }
     raise ValueError("too many redirects")
 
@@ -211,11 +219,29 @@ class Watch:
         self.watch_hash = None
         self.source = None
         self.subject = None
-        self.profile_path = DID_PROFILE if self.adapter_name == DID_WEB else PROFILE
-        self.adapter = DID_ADAPTER if self.adapter_name == DID_WEB else ADAPTER
+        self.profile_path = self._profile_path()
+        self.adapter = self._adapter()
+
+    def _profile_path(self):
+        if self.adapter_name == DID_WEB:
+            return DID_PROFILE
+        if self.adapter_name == DIRECTORY:
+            return DIRECTORY_PROFILE
+        return PROFILE
+
+    def _adapter(self):
+        if self.adapter_name == DID_WEB:
+            return DID_ADAPTER
+        if self.adapter_name == DIRECTORY:
+            return DIRECTORY_ADAPTER
+        return ADAPTER
 
     def raw_name(self):
-        return "did-%03d.json" if self.adapter_name == DID_WEB else "jwks-%03d.json"
+        if self.adapter_name == DID_WEB:
+            return "did-%03d.json"
+        if self.adapter_name == DIRECTORY:
+            return "directory-%03d.json"
+        return "jwks-%03d.json"
 
     def fresh(self):
         if self.out.exists():
@@ -225,6 +251,12 @@ class Watch:
             self.subject, self.source, origin = did_web_parts(self.issuer)
             self.issuer = origin
             self.local = is_local_issuer(self.source)
+        elif self.adapter_name == DIRECTORY:
+            origin = self.issuer if "://" in self.issuer else "https://" + self.issuer
+            self.issuer = origin.rstrip("/")
+            self.subject = self.issuer
+            self.source = self.issuer + "/.well-known/http-message-signatures-directory"
+            self.local = is_local_issuer(self.issuer)
         else:
             discovery = fetch(self.issuer + "/.well-known/openid-configuration", self.local)
             write(self.out / "raw" / "discovery.json", discovery["body"])
@@ -266,9 +298,11 @@ class Watch:
             self.adapter_name = json.loads(adapter_path.read_text()).get("name") or self.adapter_name
         elif str(self.source).endswith("/did.json") or str(self.subject).startswith("did:"):
             self.adapter_name = DID_WEB
-        self.adapter = DID_ADAPTER if self.adapter_name == DID_WEB else ADAPTER
-        self.profile_path = DID_PROFILE if self.adapter_name == DID_WEB else PROFILE
-        if self.adapter_name == DID_WEB:
+        elif str(self.source).endswith("/http-message-signatures-directory"):
+            self.adapter_name = DIRECTORY
+        self.adapter = self._adapter()
+        self.profile_path = self._profile_path()
+        if self.adapter_name in (DID_WEB, DIRECTORY):
             self.issuer = self.source.split("/.well-known/")[0]
         else:
             self.issuer = self.subject.rstrip("/")
@@ -285,7 +319,12 @@ class Watch:
             self.prev = self.records[-1]["hash"]
         raw_dir = self.out / "raw"
         if raw_dir.is_dir():
-            pattern = "did-*.json" if self.adapter_name == DID_WEB else "jwks-*.json"
+            if self.adapter_name == DID_WEB:
+                pattern = "did-*.json"
+            elif self.adapter_name == DIRECTORY:
+                pattern = "directory-*.json"
+            else:
+                pattern = "jwks-*.json"
             self.read_index = len(list(raw_dir.glob(pattern)))
         self.checkpoint_index = self.latest_checkpoint_index()
         copy_tsa_trust(self.out / "trust")
@@ -326,6 +365,32 @@ class Watch:
         if self.adapter_name == DID_WEB:
             return did_fingerprints_of(body)
         return fingerprints_of(body)
+
+    def directory_signature(self, headers):
+        if self.adapter_name != DIRECTORY or not headers:
+            return None
+        signature = headers.get("signature")
+        signature_input = headers.get("signature-input")
+        if not signature or not signature_input:
+            return None
+        created = None
+        expires = None
+        for part in signature_input.split(";"):
+            item = part.strip()
+            if item.startswith("created="):
+                created = int(item.split("=", 1)[1])
+            elif item.startswith("expires="):
+                expires = int(item.split("=", 1)[1])
+        if created is None or expires is None:
+            return None
+        from datetime import datetime, timezone
+        def rfc3339(stamp):
+            return datetime.fromtimestamp(stamp, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        return {
+            "created": rfc3339(created),
+            "expires": rfc3339(expires),
+            "signatureHash": verify.sha256_hash((signature + "\n" + signature_input).encode()),
+        }
 
     def observe_once(self):
         self.read_index += 1
@@ -401,6 +466,9 @@ class Watch:
             }
             if tls_hash:
                 payload["tlsCertFingerprint"] = tls_hash
+            directory_sig = self.directory_signature(fetched.get("headers") or {})
+            if directory_sig:
+                payload["directoryResponseSignature"] = directory_sig
             self.add_record(payload, status)
 
     def checkpoint(self):
@@ -448,26 +516,53 @@ class Watch:
         tsa_name = "checkpoint-%d-tsa-token.tsr" % self.checkpoint_index
         checkpoint_token, checkpoint_issuer = stamp(checkpoint_raw, self.out / "anchors" / tsa_name)
         anchored_at = now()
+        anchors = [
+            {
+                "type": "tsa-token",
+                "issuer": checkpoint_issuer,
+                "anchoredAt": anchored_at,
+                "anchoredHash": checkpoint_hash,
+                "proofHash": verify.sha256_hash(checkpoint_token),
+            },
+            {
+                "type": "countersign-set",
+                "issuer": "cosigner-1, cosigner-2 of 3 (TEST)",
+                "anchoredAt": anchored_at,
+                "anchoredHash": checkpoint_hash,
+                "proofHash": verify.sha256_hash(countersign_bytes),
+            },
+        ]
+        freetsa_name = "checkpoint-%d-freetsa.tsr" % self.checkpoint_index
+        try:
+            freetsa_token = stamp_freetsa(checkpoint_raw, self.out / "anchors" / freetsa_name)
+            anchors.append({
+                "type": "tsa-token",
+                "issuer": FREETSA_ISSUER,
+                "anchoredAt": now(),
+                "anchoredHash": checkpoint_hash,
+                "proofHash": verify.sha256_hash(freetsa_token),
+            })
+        except Exception:
+            pass
+        evm_name = "checkpoint-%d-evm-receipt-proof.cbor" % self.checkpoint_index
+        try:
+            evm_bytes, evm_issuer = anchor_checkpoint(
+                checkpoint_hash, self.out / "anchors" / evm_name, self.out / "trust",
+            )
+            anchors.append({
+                "type": "evm-receipt-proof",
+                "issuer": evm_issuer,
+                "anchoredAt": now(),
+                "anchoredHash": checkpoint_hash,
+                "proofHash": verify.sha256_hash(evm_bytes),
+            })
+        except Exception:
+            pass
         anchored = {
             "checkpointCose": b64(checkpoint_raw),
             "checkpointHash": checkpoint_hash,
             "checkpoint": checkpoint,
-            "anchors": [
-                {
-                    "type": "tsa-token",
-                    "issuer": checkpoint_issuer,
-                    "anchoredAt": anchored_at,
-                    "anchoredHash": checkpoint_hash,
-                    "proofHash": verify.sha256_hash(checkpoint_token),
-                },
-                {
-                    "type": "countersign-set",
-                    "issuer": "cosigner-1, cosigner-2 of 3 (TEST)",
-                    "anchoredAt": anchored_at,
-                    "anchoredHash": checkpoint_hash,
-                    "proofHash": verify.sha256_hash(countersign_bytes),
-                },
-            ],
+            "anchors": anchors,
         }
         write(self.out / ("anchored-checkpoint-%d.json" % self.checkpoint_index), anchored)
         write(self.out / "checkpoint.cose", checkpoint_raw)
@@ -527,7 +622,15 @@ class Watch:
             })
 
     def write_readme(self):
-        if self.adapter_name == DID_WEB:
+        if self.adapter_name == DIRECTORY:
+            produced = "`python3 witness/watch.py --adapter http-message-signatures-directory --issuer %s`" % self.issuer
+            source = (
+                "The witness reads the HTTP Message Signatures directory at `%s`. "
+                "`sourceUri` is that directory."
+                % self.source
+            )
+            verify_path = self.out.relative_to(REPO) if REPO in self.out.parents or self.out == REPO else self.out
+        elif self.adapter_name == DID_WEB:
             produced = "`python3 witness/watch.py --adapter did-web --issuer %s`" % self.issuer
             source = (
                 "The witness reads the did:web document at `%s`. `sourceUri` is that "
@@ -590,10 +693,14 @@ class Watch:
         checkpoints = [
             path.name for path in sorted(self.out.glob("anchored-checkpoint-*.json"))
         ]
-        profile_rel = "profile.json" if (self.out / "profile.json").exists() else (
-            "../did-web-observation.json" if self.adapter_name == DID_WEB
-            else "../auctaine-sign-in-audit.json"
-        )
+        if (self.out / "profile.json").exists():
+            profile_rel = "profile.json"
+        elif self.adapter_name == DID_WEB:
+            profile_rel = "../did-web-observation.json"
+        elif self.adapter_name == DIRECTORY:
+            profile_rel = "../directory-observation.json"
+        else:
+            profile_rel = "../auctaine-sign-in-audit.json"
         write(self.out / "bundle.json", {
             "_note": "Non-normative bundle layout for the local witness. Locations under %sNNN map to records/NNN-*.cose." % self.prefix,
             "witnessKeySet": "witness-keys.json",

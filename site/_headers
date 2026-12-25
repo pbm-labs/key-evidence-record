@@ -22,3 +22,56 @@
 
 /did/asof-*.json
   Access-Control-Allow-Origin: *
+
+/directory/records/*
+  Content-Type: application/cose
+  Access-Control-Allow-Origin: *
+
+/directory/records/*.json
+  ! Content-Type
+  Content-Type: application/json
+
+/directory/asof-*.json
+  Access-Control-Allow-Origin: *
+
+/level2/*
+  Content-Type: application/cose
+  Access-Control-Allow-Origin: *
+
+/did/level2/*
+  Content-Type: application/cose
+  Access-Control-Allow-Origin: *
+
+/directory/level2/*
+  Content-Type: application/cose
+  Access-Control-Allow-Origin: *
+
+/bundle/*
+  Access-Control-Allow-Origin: *
+
+/bundle.zip
+  Content-Type: application/zip
+  Access-Control-Allow-Origin: *
+
+/did/bundle/*
+  Access-Control-Allow-Origin: *
+
+/did/bundle.zip
+  Content-Type: application/zip
+  Access-Control-Allow-Origin: *
+
+/directory/bundle/*
+  Access-Control-Allow-Origin: *
+
+/directory/bundle.zip
+  Content-Type: application/zip
+  Access-Control-Allow-Origin: *
+
+/bundle/*.json
+  Content-Type: application/json
+
+/did/bundle/*.json
+  Content-Type: application/json
+
+/directory/bundle/*.json
+  Content-Type: application/json

@@ -187,3 +187,33 @@ def header_receipts_root(header_rlp):
     if not isinstance(root, (bytes, bytearray)) or len(root) != 32:
         raise ValueError("receipts root is not 32 bytes")
     return bytes(root)
+
+
+def decode_signed_transaction(raw):
+    """Return (fields, data) for a legacy or typed signed transaction.
+
+    A typed transaction is type || rlp(payload). The data field sits at
+    index 5 on a legacy transaction, index 6 on type 1, and index 7 on
+    types 2 and 3.
+    """
+    data = bytes(raw)
+    if not data:
+        raise ValueError("empty transaction")
+    if data[0] >= 0xc0:
+        fields = rlp_decode(data)
+        if not isinstance(fields, list) or len(fields) < 6:
+            raise ValueError("legacy transaction is not an RLP list")
+        return fields, fields[5]
+    kind = data[0]
+    fields = rlp_decode(data[1:])
+    if not isinstance(fields, list):
+        raise ValueError("typed transaction is not an RLP list")
+    if kind == 1:
+        if len(fields) < 7:
+            raise ValueError("type 1 transaction is short")
+        return fields, fields[6]
+    if kind in (2, 3):
+        if len(fields) < 8:
+            raise ValueError("type %d transaction is short" % kind)
+        return fields, fields[7]
+    raise ValueError("unsupported transaction type %d" % kind)
